@@ -213,6 +213,26 @@
   flex: 1;
   padding-left: 0.9rem;
 }
+.tgs-otro-input-row .btn-add-idioma {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 1.1rem;
+  min-height: 40px;
+  border-radius: 10px;
+  border: none;
+  background: #0E5B4C;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+.tgs-otro-input-row .btn-add-idioma:hover {
+  background: #0A3B31;
+}
 .tgs-hint {
   margin-top: 0.6rem;
   font-size: 0.8rem;

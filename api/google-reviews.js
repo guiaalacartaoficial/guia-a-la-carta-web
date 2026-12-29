@@ -7,6 +7,8 @@
 // ============================================================
 
 const FIELD_MASK = 'displayName,rating,userRatingCount,googleMapsUri,reviews';
+const MEMORY_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+let memoryCache = { expiresAt: 0, payload: null };
 
 export default async function handler(req, res) {
   const apiKey = process.env.GOOGLE_PLACES_API_KEY;
@@ -22,8 +24,16 @@ export default async function handler(req, res) {
     res.end(JSON.stringify(body));
   };
 
+  if (req.method !== 'GET') {
+    return send(405, { error: 'Método no permitido' }, false);
+  }
+
   if (!apiKey || !placeId) {
     return send(503, { error: 'Reseñas de Google no configuradas (faltan GOOGLE_PLACES_API_KEY / GOOGLE_PLACE_ID).' }, false);
+  }
+
+  if (memoryCache.payload && Date.now() < memoryCache.expiresAt) {
+    return send(200, memoryCache.payload, true);
   }
 
   try {
@@ -48,7 +58,7 @@ export default async function handler(req, res) {
       link: rv.googleMapsUri || null,
     }));
 
-    return send(200, {
+    const payload = {
       nombre: data.displayName?.text || 'Guía a la Carta',
       rating: data.rating || null,
       total: data.userRatingCount || 0,
@@ -56,7 +66,14 @@ export default async function handler(req, res) {
       escribirResenaUrl: `https://search.google.com/local/writereview?placeid=${encodeURIComponent(placeId)}`,
       reviews,
       actualizado: new Date().toISOString(),
-    });
+    };
+
+    memoryCache = {
+      expiresAt: Date.now() + MEMORY_CACHE_TTL_MS,
+      payload,
+    };
+
+    return send(200, payload);
   } catch (err) {
     return send(500, { error: err.message || 'Error inesperado' }, false);
   }

@@ -1,0 +1,50 @@
+{
+  "name": "Guía a la Carta Chile — Ecosistema de Turismo Certificado",
+  "short_name": "Guía a la Carta",
+  "description": "Marketplace B2B/B2C de guías turísticos verificados SERNATUR y experiencias en Chile con credencial y reservas offline.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F8F7F2",
+  "theme_color": "#0E5B4C",
+  "lang": "es-CL",
+  "orientation": "portrait-primary",
+  "categories": ["travel", "business", "navigation"],
+  "icons": [
+    {
+      "src": "/logo.webp",
+      "sizes": "192x192",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Explorar Guías",
+      "short_name": "Guías",
+      "description": "Buscar guías certificados por región e idiomas",
+      "url": "/guias",
+      "icons": [{ "src": "/logo.webp", "sizes": "192x192" }]
+    },
+    {
+      "name": "Cotizar o Reservar",
+      "short_name": "Reservar",
+      "description": "Solicitar cotización o match inteligente",
+      "url": "/reservar",
+      "icons": [{ "src": "/logo.webp", "sizes": "192x192" }]
+    },
+    {
+      "name": "Portal Empresas B2B",
+      "short_name": "B2B",
+      "description": "Panel de facturación semanal y gestión de tours",
+      "url": "/portal-b2b",
+      "icons": [{ "src": "/logo.webp", "sizes": "192x192" }]
+    }
+  ]
+}

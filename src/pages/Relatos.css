@@ -220,13 +220,13 @@
 
 /* === DETALLE DE RELATO === */
 .relato-detalle-hero {
-  height: 60vh;
-  min-height: 400px;
+  min-height: 440px;
   background-size: cover;
   background-position: center;
   position: relative;
   display: flex;
   align-items: flex-end;
+  padding-top: calc(var(--nav-height, 74px) + 20px);
   padding-bottom: 60px;
   color: white;
 }
@@ -234,7 +234,7 @@
 .relato-detalle-hero .hero-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 50%, transparent 100%);
+  background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.45) 50%, rgba(0,0,0,0.3) 100%);
 }
 
 .hero-content-detail {
@@ -251,18 +251,22 @@
 
 .back-link {
   position: absolute;
-  top: -250px;
-  left: 15px;
+  top: calc(var(--nav-height, 74px) + 20px);
+  left: 20px;
   z-index: 5;
   color: white;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
   font-weight: 600;
-  background: rgba(0,0,0,0.3);
-  padding: 8px 16px;
+  background: rgba(0,0,0,0.45);
+  padding: 8px 18px;
   border-radius: 30px;
-  backdrop-filter: blur(5px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  text-decoration: none;
+  border: 1px solid rgba(255,255,255,0.25);
+  transition: all 0.25s ease;
 }
 
 .back-link:hover {
@@ -429,7 +433,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: 10000;
   padding: 20px;
 }
 

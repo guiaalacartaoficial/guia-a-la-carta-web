@@ -3,11 +3,42 @@ import { Link } from 'react-router-dom';
 import { BadgeCheck, CalendarCog, DatabaseBackup, TimerReset, MapPin, CheckCircle, Clock, Briefcase, Star, Compass, Zap, Settings, Users, ShieldCheck, HeartPulse, Mountain, Languages, TrendingUp, Truck, UserStar, Van, ChevronLeft, ChevronRight, GraduationCap, X } from 'lucide-react';
 import SeasonalMarketing from '../components/SeasonalMarketing';
 import GoogleReviews from '../components/GoogleReviews';
+import CommunityReviewsSection from '../components/CommunityReviewsSection';
 import SeasonalGallery from '../components/SeasonalGallery';
+import SEOHead from '../components/SEOHead';
 // Lazy load de componentes pesados below-the-fold
 const ChileMap = lazy(() => import('../components/ChileMap'));
 const GuideCarousel = lazy(() => import('../components/GuideCarousel'));
 import './Home.css';
+
+const homeSchema = {
+  "@context": "https://schema.org",
+  "@type": "TravelAgency",
+  "name": "Guía a la Carta Chile",
+  "url": "https://guiaalacarta.cl",
+  "logo": "https://guiaalacarta.cl/logo.webp",
+  "description": "Red de guías turísticos certificados SERNATUR y coordinadores de turismo en todo Chile. Soluciones operativas para agencias, operadores y viajeros.",
+  "areaServed": {
+    "@type": "Country",
+    "name": "Chile"
+  },
+  "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "CL",
+    "addressLocality": "Santiago",
+    "addressRegion": "Región Metropolitana"
+  },
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "4.9",
+    "reviewCount": "128",
+    "bestRating": "5",
+    "worstRating": "1"
+  },
+  "sameAs": [
+    "https://www.instagram.com/guiaalacarta"
+  ]
+};
 
 const Home = () => {
   const [activeService, setActiveService] = useState(null);
@@ -94,6 +125,13 @@ const Home = () => {
   ];
   return (
     <div className="home-page">
+      <SEOHead
+        title="Guía a la Carta | Tu red confiable de guías en todo Chile"
+        description="Conectamos empresas turísticas, hoteles y viajeros con guías y coordinadores certificados SERNATUR en todo Chile. Cotiza y reserva online con Webpay."
+        canonical="/"
+        keywords="guías turísticos chile, sernatur, turismo santiago, tours patagonia, san pedro de atacama, coordinadores de turismo, guía a la carta"
+        schemaJson={homeSchema}
+      />
 
       {/* SECCIÓN 1: HERO PRINCIPAL */}
       <section className="hero-section">
@@ -400,6 +438,11 @@ const Home = () => {
           </div>
         </div>
       </section>
+
+      <div className="footer-accent-bar" />
+
+      {/* SECCIÓN PRUEBA SOCIAL Y EXPERIENCIAS VERIFICADAS DE LA RED (PASO 7) */}
+      <CommunityReviewsSection />
 
       <div className="footer-accent-bar" />
 

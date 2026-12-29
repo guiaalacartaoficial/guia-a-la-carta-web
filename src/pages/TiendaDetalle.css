@@ -1,0 +1,717 @@
+/* ============================================================================
+   EXPERIENCIA / TOUR DETALLE - GUÍA A LA CARTA (ESTILO INSPIRADO EN WAMANI)
+   ============================================================================ */
+
+.tienda-detalle-page {
+  background-color: var(--c-background, #F8F7F2);
+  min-height: 100vh;
+  padding-bottom: 5rem;
+}
+
+/* ==================== HERO PRINCIPAL INMERSIVO ==================== */
+.tienda-wamani-hero {
+  position: relative;
+  background-color: #0A3B31;
+  color: #ffffff;
+  padding: 130px 0 4rem;
+  overflow: hidden;
+  text-align: center;
+}
+
+.tienda-wamani-hero-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: brightness(0.75);
+  transform: scale(1.02);
+  transition: transform 0.6s ease;
+  z-index: 1;
+}
+
+.tienda-wamani-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 59, 49, 0.75) 0%,
+    rgba(10, 59, 49, 0.92) 80%,
+    #0A3B31 100%
+  );
+  z-index: 2;
+}
+
+.tienda-wamani-hero-content {
+  position: relative;
+  z-index: 3;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.tienda-wamani-top-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.8rem;
+  flex-wrap: wrap;
+}
+
+.tienda-wamani-back-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  backdrop-filter: blur(6px);
+  transition: all 0.2s ease;
+}
+
+.tienda-wamani-back-pill:hover {
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateX(-3px);
+  color: #ffffff;
+}
+
+.tienda-wamani-breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.tienda-wamani-breadcrumbs a {
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+}
+
+.tienda-wamani-breadcrumbs a:hover {
+  text-decoration: underline;
+  color: #ffffff;
+}
+
+.tienda-wamani-breadcrumbs span.current {
+  color: #9FC05A;
+  font-weight: 700;
+}
+
+.tienda-wamani-hero-badges {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 1.2rem;
+}
+
+.hero-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.hero-pill-badge.category {
+  background: #9FC05A;
+  color: #0A3B31;
+}
+
+.hero-pill-badge.region {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.hero-pill-badge.modality {
+  background: #0E5B4C;
+  color: #d1fae5;
+  border: 1px solid #34d399;
+}
+
+.tienda-wamani-hero-title {
+  font-size: clamp(2rem, 4.2vw, 3.2rem);
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.2;
+  margin: 0 0 1rem;
+  text-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.tienda-wamani-hero-subtitle {
+  font-size: 1.15rem;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.6;
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+/* ==================== 4 CARDS: KEY FACTS (ESTILO WAMANI) ==================== */
+.tienda-wamani-body-container {
+  margin-top: -2rem;
+  position: relative;
+  z-index: 10;
+}
+
+.tienda-key-facts-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 2.4rem;
+}
+
+@media (max-width: 900px) {
+  .tienda-key-facts-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .tienda-key-facts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tienda-key-fact-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 1.25rem 1rem;
+  border: 1.5px solid #e2e8f0;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: all 0.25s ease;
+}
+
+.tienda-key-fact-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--c-primary, #0E5B4C);
+  box-shadow: 0 10px 24px rgba(14, 91, 76, 0.12);
+}
+
+.key-fact-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #f0fdf4;
+  color: var(--c-primary, #0E5B4C);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.key-fact-label {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+
+.key-fact-value {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.3;
+}
+
+/* ==================== LAYOUT DOS COLUMNAS ==================== */
+.tienda-detalle-layout {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 2.2rem;
+  align-items: start;
+}
+
+@media (max-width: 992px) {
+  .tienda-detalle-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tienda-detalle-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+/* ==================== TARJETAS DE CONTENIDO ==================== */
+.tienda-premium-card {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 2.2rem;
+  border: 1.5px solid #e2e8f0;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+}
+
+.tienda-card-heading {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 1.2rem;
+  border-bottom: 2px solid #f1f5f9;
+  padding-bottom: 0.75rem;
+}
+
+/* ==================== GALERÍA FOTOGRÁFICA (RATIO 4:3) ==================== */
+.tienda-gallery-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tienda-gallery-main-hero {
+  width: 100%;
+  height: 380px;
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  background: #0f172a;
+}
+
+.tienda-gallery-main-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.tienda-gallery-main-hero:hover img {
+  transform: scale(1.04);
+}
+
+.tienda-gallery-zoom-badge {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  background: rgba(10, 59, 49, 0.85);
+  color: #ffffff;
+  backdrop-filter: blur(6px);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tienda-gallery-subgrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 580px) {
+  .tienda-gallery-main-hero {
+    height: 250px;
+  }
+  .tienda-gallery-subgrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.tienda-gallery-thumb-slot {
+  height: 130px;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;
+  background: #e2e8f0;
+}
+
+.tienda-gallery-thumb-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.tienda-gallery-thumb-slot:hover img {
+  transform: scale(1.08);
+}
+
+.tienda-gallery-thumb-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(14, 91, 76, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.tienda-gallery-thumb-slot:hover .tienda-gallery-thumb-overlay {
+  opacity: 1;
+}
+
+/* ==================== TARJETA DESTACADA DEL GUÍA Y OPERADOR ==================== */
+.tienda-operator-showcase {
+  background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+  border: 1.5px solid #a7f3d0;
+  border-radius: 18px;
+  padding: 1.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.4rem;
+  flex-wrap: wrap;
+}
+
+.tienda-operator-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.tienda-operator-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #16a34a;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+  flex-shrink: 0;
+}
+
+.tienda-operator-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #166534;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: #dcfce7;
+  padding: 2px 8px;
+  border-radius: 6px;
+  margin-bottom: 4px;
+}
+
+.tienda-operator-name {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #064e3b;
+  margin: 0 0 2px;
+}
+
+.tienda-operator-meta {
+  font-size: 0.86rem;
+  color: #047857;
+  font-weight: 600;
+  margin: 0;
+}
+
+.tienda-operator-mode-badge {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 0.82rem;
+  color: #166534;
+  background: #ffffff;
+  border: 1px solid #bbf7d0;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.tienda-btn-guide-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #0E5B4C;
+  color: #ffffff;
+  padding: 0.75rem 1.3rem;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(14, 91, 76, 0.25);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.tienda-btn-guide-profile:hover {
+  background: #0A3B31;
+  transform: translateY(-2px);
+  color: #ffffff;
+}
+
+/* ==================== DESCRIPCIÓN Y CHECKLISTS ==================== */
+.tienda-desc-text {
+  font-size: 1.02rem;
+  line-height: 1.8;
+  color: #334155;
+  white-space: pre-line;
+  margin: 0;
+}
+
+.tienda-feature-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 680px) {
+  .tienda-feature-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tienda-feature-card {
+  border-radius: 14px;
+  padding: 1.4rem;
+}
+
+.tienda-feature-card.included {
+  background: #f0fdf4;
+  border: 1.5px solid #bbf7d0;
+}
+
+.tienda-feature-card.included h4 {
+  color: #166534;
+  font-size: 0.98rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 0.8rem;
+}
+
+.tienda-feature-card.not-included {
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+}
+
+.tienda-feature-card.not-included h4 {
+  color: #475569;
+  font-size: 0.98rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 0.8rem;
+}
+
+.tienda-feature-card p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: #1e293b;
+}
+
+/* ==================== FRANJA INSTITUCIONAL GUÍA A LA CARTA ==================== */
+.tienda-trust-banner {
+  background: #0A3B31;
+  color: #ffffff;
+  border-radius: 18px;
+  padding: 1.8rem 2rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.tienda-trust-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(159, 192, 90, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9FC05A;
+  flex-shrink: 0;
+}
+
+.tienda-trust-banner strong {
+  display: block;
+  font-size: 1.15rem;
+  color: #ffffff;
+  margin-bottom: 4px;
+}
+
+.tienda-trust-banner p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* ==================== SIDEBAR STICKY DE RESERVA ==================== */
+.tienda-booking-sidebar {
+  position: sticky;
+  top: 110px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.tienda-sidebar-booking-box {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 2.2rem 1.8rem;
+  border: 1.5px solid #e2e8f0;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.07);
+}
+
+.tienda-sidebar-price-label {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  font-weight: 800;
+  color: #64748b;
+  letter-spacing: 0.05em;
+  display: block;
+}
+
+.tienda-sidebar-price-value {
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: #0E5B4C;
+  line-height: 1.1;
+  margin: 6px 0 2px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.tienda-sidebar-price-value span {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.tienda-sidebar-price-badge {
+  font-size: 0.82rem;
+  color: #16a34a;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 1.6rem;
+}
+
+.tienda-sidebar-btn-primary {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #0E5B4C;
+  color: #ffffff;
+  border: none;
+  padding: 1.05rem 1.4rem;
+  border-radius: 14px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(14, 91, 76, 0.3);
+  transition: all 0.25s ease;
+  text-decoration: none;
+  margin-bottom: 0.9rem;
+}
+
+.tienda-sidebar-btn-primary:hover {
+  background: #0A3B31;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(14, 91, 76, 0.45);
+  color: #ffffff;
+}
+
+.tienda-sidebar-btn-secondary {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #f8fafc;
+  color: #1e293b;
+  border: 1.5px solid #cbd5e1;
+  padding: 0.8rem 1.2rem;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  margin-bottom: 0.6rem;
+}
+
+.tienda-sidebar-btn-secondary:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.tienda-sidebar-check-list {
+  list-style: none;
+  padding: 0;
+  margin: 1.4rem 0 0;
+  border-top: 1px solid #f1f5f9;
+  padding-top: 1.2rem;
+}
+
+.tienda-sidebar-check-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.86rem;
+  color: #475569;
+  margin-bottom: 0.75rem;
+}
+
+.tienda-sidebar-b2b-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 1.3rem;
+}
+
+.tienda-sidebar-b2b-box strong {
+  display: block;
+  font-size: 0.94rem;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+
+.tienda-sidebar-b2b-box p {
+  font-size: 0.84rem;
+  color: #64748b;
+  line-height: 1.45;
+  margin: 0 0 10px;
+}
+
+.tienda-sidebar-b2b-box a {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--c-primary);
+  text-decoration: none;
+}
+
+.tienda-sidebar-b2b-box a:hover {
+  text-decoration: underline;
+}

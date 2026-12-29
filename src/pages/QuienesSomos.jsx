@@ -6,6 +6,7 @@ import {
   Zap, Users, Settings, Star, CheckCircle,
   Briefcase, ArrowRight, Globe
 } from 'lucide-react';
+import SEOHead from '../components/SEOHead';
 import './QuienesSomos.css';
 
 const WHATSAPP_URL = "https://wa.me/56956048293?text=Hola%2C%20quiero%20conocer%20m%C3%A1s%20sobre%20Gu%C3%ADa%20a%20la%20Carta";
@@ -119,6 +120,11 @@ const QuienesSomos = () => {
 
   return (
     <div className="nosotros-page" ref={pageRef}>
+      <SEOHead
+        title="Quiénes Somos | Estándares de Validación y Equipo"
+        description="Conoce el equipo y la misión de Guía a la Carta: elevar los estándares de seguridad, profesionalismo y continuidad operativa del turismo en Chile."
+        canonical="/quienes-somos"
+      />
 
       {/* =========================================== */}
       {/* 1. HERO PRINCIPAL                          */}

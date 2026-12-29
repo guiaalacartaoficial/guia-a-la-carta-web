@@ -1,12 +1,15 @@
 /* ===== NAVBAR ===== */
 
-/* Base: sólido verde */
+/* Base: sólido verde con altura estándar fija */
 .navbar-header {
   position: fixed; top: 0; left: 0; width: 100%; z-index: 1000;
   background-color: var(--c-primary);
   color: var(--c-text-invert);
-  padding: var(--s-3) 0;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  height: var(--nav-height, 74px);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 /* Estado: transparente (solo en Home, antes del scroll) */
@@ -17,16 +20,19 @@
 
 /* Estado: scrolled (con fondo sólido + blur + sombra) */
 .navbar-header.scrolled {
-  padding: var(--s-2) 0;
-  background-color: rgba(10, 59, 49, 0.92);
+  background-color: rgba(10, 59, 49, 0.95);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.18);
 }
 
 /* Layout */
 .navbar-container {
   display: flex; justify-content: space-between; align-items: center;
+  max-width: 1420px;
+  width: 100%;
+  padding: 0 var(--s-4);
+  margin: 0 auto;
 }
 
 /* Logo */
@@ -46,15 +52,15 @@
 
 /* Nav links container */
 .navbar-nav {
-  display: flex; align-items: center; gap: 0.5rem;
+  display: flex; align-items: center; gap: 0.75rem;
 }
 
 /* Links con underline animado */
 .nav-link {
-  font-family: var(--font-heading); font-weight: 600; font-size: 0.82rem;
-  color: rgba(255, 255, 255, 0.85);
-  position: relative; padding-bottom: 4px;
-  transition: color 0.3s;
+  font-family: var(--font-heading); font-weight: 600; font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.88);
+  position: relative; padding: 4px 6px;
+  transition: color 0.25s ease;
   background: none; border: none; cursor: pointer;
   white-space: nowrap;
 }
@@ -142,18 +148,22 @@
 }
 
 /* ===== RESPONSIVE / MOBILE ===== */
-@media (max-width: 1100px) {
+@media (max-width: 1200px) {
   .mobile-toggle { display: block; }
 
   .navbar-nav {
     position: fixed; top: 0; right: -100%; width: 85%; max-width: 360px;
-    height: 100vh; background-color: var(--c-primary-dark);
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100vh;
+    background-color: var(--c-primary-dark);
     flex-direction: column; align-items: flex-start;
     padding: var(--s-10) var(--s-4) var(--s-5);
     gap: 0;
     transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     box-shadow: -10px 0 30px rgba(0,0,0,0.3);
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
   .navbar-nav.active { right: 0; }
 

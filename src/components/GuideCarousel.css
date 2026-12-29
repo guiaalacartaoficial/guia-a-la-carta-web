@@ -168,7 +168,10 @@
 
 /* Responsividad */
 @media (max-width: 900px) {
-  .guide-circle.left-2, .guide-circle.right-2 { opacity: 0.4; transform: translateX(calc(var(--dir)*220px)) translateY(-40px) scale(0.6); }
+  .guide-circle.left-1 { transform: translateX(-140px) translateY(-10px) scale(0.8); }
+  .guide-circle.right-1 { transform: translateX(140px) translateY(-10px) scale(0.8); }
+  .guide-circle.left-2 { opacity: 0.4; transform: translateX(-220px) translateY(-40px) scale(0.6); }
+  .guide-circle.right-2 { opacity: 0.4; transform: translateX(220px) translateY(-40px) scale(0.6); }
   .guide-circle.left-3, .guide-circle.right-3 { display: none; }
 }
 

@@ -7,6 +7,7 @@ import {
   Target, Languages, GraduationCap
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import SEOHead from '../components/SEOHead';
 import './Servicios.css';
 
 const WHATSAPP_URL = "https://wa.me/56956048293?text=Hola%2C%20necesito%20cotizar%20un%20servicio%20de%20gu%C3%ADa%20tur%C3%ADstico";
@@ -55,6 +56,24 @@ const Servicios = () => {
 
   return (
     <div className="servicios-page">
+      <SEOHead
+        title="Servicios Corporativos y Soluciones Operativas de Turismo | Guía a la Carta"
+        description="Soluciones para agencias de viajes y operadores: provisión de guías certificados SERNATUR, soporte logístico, Guía SOS de urgencia, DrivePlus+ y giras de estudio."
+        canonical="/servicios"
+        keywords="servicios turismo b2b, guia sos chile, coordinadores turismo santiago, provisión guias chile, giras de estudio chile"
+        schemaJson={{
+          "@context": "https://schema.org",
+          "@type": "Service",
+          "serviceType": "Provisión y Coordinación de Guías de Turismo",
+          "provider": {
+            "@type": "Organization",
+            "name": "Guía a la Carta Chile",
+            "url": "https://guiaalacarta.cl"
+          },
+          "areaServed": "Chile",
+          "description": "Provisión de guías turísticos y coordinadores profesionales validados SERNATUR para agencias y operadores."
+        }}
+      />
 
       {/* =========================================== */}
       {/* 1. HERO B2B                                */}
@@ -156,7 +175,7 @@ const Servicios = () => {
                   <div className="feature-item"><CheckCircle size={18} className="text-accent" /> Briefing técnico previo al servicio</div>
                 </div>
                 <div className="service-cta-wrapper">
-                  <Link to="/reservar" className="btn btn-primary">Solicitar guía</Link>
+                  <Link to="/reservar?tipo=guiado" className="btn btn-primary">Solicitar guía</Link>
                 </div>
               </div>
               <div className="service-b2b-visual">
@@ -180,7 +199,7 @@ const Servicios = () => {
                   <div className="feature-item"><CheckCircle size={18} className="text-accent" /> Soporte 24/7 para emergencias</div>
                 </div>
                 <div className="service-cta-wrapper">
-                  <a href={WHATSAPP_URL} className="btn btn-secondary">Activar SOS ahora</a>
+                  <Link to="/reservar?tipo=sos" className="btn btn-primary" style={{ marginRight: '8px' }}>Solicitar SOS en línea</Link><a href={WHATSAPP_URL} className="btn btn-secondary">WhatsApp 24/7</a>
                 </div>
               </div>
               <div className="service-b2b-visual">
@@ -204,7 +223,7 @@ const Servicios = () => {
                   <div className="feature-item"><CheckCircle size={18} className="text-accent" /> Gestión de flujos comunicativos</div>
                 </div>
                 <div className="service-cta-wrapper">
-                  <Link to="/reservar" className="btn btn-primary">Cotizar soporte</Link>
+                  <Link to="/reservar?tipo=circuito" className="btn btn-primary">Cotizar soporte / circuito</Link>
                 </div>
               </div>
               <div className="service-b2b-visual">
@@ -228,7 +247,7 @@ const Servicios = () => {
                   <div className="feature-item"><CheckCircle size={18} className="text-accent" /> Servicios privados y grupales</div>
                 </div>
                 <div className="service-cta-wrapper">
-                  <Link to="/contacto" className="btn btn-secondary">Consultar flota</Link>
+                  <Link to="/reservar?tipo=driveplus" className="btn btn-primary">Solicitar DrivePlus+</Link>
                 </div>
               </div>
               <div className="service-b2b-visual">
@@ -275,7 +294,7 @@ const Servicios = () => {
                   <div className="feature-item"><CheckCircle size={18} className="text-accent" /> Respaldo operativo ante contingencias y capacidad de gestión de reemplazos</div>
                 </div>
                 <div className="service-cta-wrapper">
-                  <Link to="/contacto?servicio=giras-estudio" className="btn btn-primary">Cotizar coordinación de gira</Link>
+                  <Link to="/reservar?tipo=giras" className="btn btn-primary">Cotizar coordinación de gira</Link>
                 </div>
               </div>
               <div className="service-b2b-visual">

@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../services/supabase';
-import { MessageCircle, Calendar, User, ArrowRight, BookOpen, Send, Clock, X } from 'lucide-react';
-import emailjs from '@emailjs/browser';
+import { MessageCircle, Calendar, User, ArrowRight, BookOpen, Send, Clock, X, MapPin, Star } from 'lucide-react';
+import emailService from '../services/emailService';
+import { mergeRelatosWithLocal } from '../services/relatosEditorialService';
 import './Relatos.css';
 
 const Relatos = () => {
@@ -21,16 +22,40 @@ const Relatos = () => {
   const fetchRelatos = async () => {
     setLoading(true);
     try {
+      let remoteData = [];
       const { data, error } = await supabase
         .from('relatos')
         .select('*, comentarios_relatos(count)')
         .eq('estado', 'aprobado')
         .order('fecha', { ascending: false });
 
-      if (error) throw error;
-      setRelatos(data || []);
+      if (error) {
+        console.error("Error fetching relatos:", error);
+      } else {
+        remoteData = data || [];
+      }
+
+      const enriched = mergeRelatosWithLocal(remoteData)
+        .filter((r) => r.estado === 'aprobado')
+        .sort((a, b) => {
+          if (Boolean(a.destacado) !== Boolean(b.destacado)) {
+            return a.destacado ? -1 : 1;
+          }
+          return new Date(b.fecha || 0).getTime() - new Date(a.fecha || 0).getTime();
+        });
+
+      setRelatos(enriched);
     } catch (error) {
       console.error("Error fetching relatos:", error);
+      const localApproved = mergeRelatosWithLocal([])
+        .filter((r) => r.estado === 'aprobado')
+        .sort((a, b) => {
+          if (Boolean(a.destacado) !== Boolean(b.destacado)) {
+            return a.destacado ? -1 : 1;
+          }
+          return new Date(b.fecha || 0).getTime() - new Date(a.fecha || 0).getTime();
+        });
+      setRelatos(localApproved);
     } finally {
       setLoading(false);
     }
@@ -84,19 +109,14 @@ const Relatos = () => {
       }]);
       if (error) throw error;
 
-      // Notificar al admin via EmailJS
+      // Notificar al admin vía servicio transaccional
       try {
-        await emailjs.send(
-          'service_ihvjiza',
-          'template_u6p28e4',
-          {
-            tipo_solicitud: 'Nuevo Relato para Moderación',
-            nombre: newRelato.autor,
-            email: 'admin@guiaalacarta.cl',
-            mensaje: `El usuario ${newRelato.autor} ha enviado un nuevo relato titulado "${newRelato.titulo}". Revisa el panel administrativo para aprobarlo.`
-          },
-          '_nmx76wxhMLgNa1ic'
-        );
+        await emailService.send('nuevo_relato', {
+          tipo_solicitud: 'Nuevo Relato para Moderación',
+          nombre: newRelato.autor,
+          email: 'admin@guiaalacarta.cl',
+          mensaje: `El usuario ${newRelato.autor} ha enviado un nuevo relato titulado "${newRelato.titulo}". Revisa el panel administrativo para aprobarlo.`
+        });
       } catch (err) {
         console.error("Error al notificar relato:", err);
       }
@@ -148,14 +168,32 @@ const Relatos = () => {
               {relatos.map((relato) => (
                 <div key={relato.id} className="relato-card">
                   <div className="relato-card-image" style={{ backgroundImage: `url(${relato.imagen_url || 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80'})` }}>
-                    <div className="relato-card-overlay">
-                      <span className="relato-tag">Historia Local</span>
+                    <div className="relato-card-overlay" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', right: '15px' }}>
+                      <span className="relato-tag">{relato.categoria || 'Historia Local'}</span>
+                      {relato.destacado && (
+                        <span
+                          className="relato-tag"
+                          style={{
+                            background: '#fef3c7',
+                            color: '#92400e',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                          }}
+                        >
+                          <Star size={12} fill="#d97706" color="#d97706" /> Destacado
+                        </span>
+                      )}
                     </div>
                   </div>
                   <div className="relato-card-content">
-                    <div className="relato-meta">
+                    <div className="relato-meta" style={{ flexWrap: 'wrap', rowGap: '6px' }}>
                       <span><Calendar size={14} /> {new Date(relato.fecha).toLocaleDateString('es-CL')}</span>
                       <span><User size={14} /> {relato.autor}</span>
+                      {relato.ubicacion && (
+                        <span><MapPin size={14} /> {relato.ubicacion}</span>
+                      )}
+                      <span><Clock size={14} /> {relato.tiempo_lectura_min || 1} min lectura</span>
                     </div>
                     <h3>{relato.titulo}</h3>
                     <p>{relato.hook || relato.resumen}</p>

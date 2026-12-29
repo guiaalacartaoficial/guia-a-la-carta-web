@@ -1,6 +1,35 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 
+// Helper para parsear query y body en el middleware de desarrollo Vite (emula req.query / req.body de Vercel)
+async function hydrateVercelReq(req) {
+  const urlObj = new URL(req.url || '/', 'http://localhost');
+  req.query = Object.fromEntries(urlObj.searchParams.entries());
+  if (req.method === 'POST' || req.method === 'PUT') {
+    const raw = await new Promise((resolve) => {
+      let data = '';
+      req.on('data', (chunk) => {
+        data += chunk;
+      });
+      req.on('end', () => resolve(data));
+    });
+    const ct = String(req.headers['content-type'] || '').toLowerCase();
+    if (ct.includes('application/json') && raw) {
+      try {
+        req.body = JSON.parse(raw);
+      } catch {
+        req.body = {};
+      }
+    } else if (ct.includes('application/x-www-form-urlencoded') && raw) {
+      req.body = Object.fromEntries(new URLSearchParams(raw).entries());
+    } else {
+      req.body = {};
+    }
+  } else {
+    req.body = {};
+  }
+}
+
 // Plugin de desarrollo: ejecuta las funciones serverless de /api (Vercel) dentro de `npm run dev`
 const localApiPlugin = (env) => ({
   name: 'local-vercel-api',
@@ -8,15 +37,22 @@ const localApiPlugin = (env) => ({
   configureServer(server) {
     // Exponer variables de servidor (sin prefijo VITE_) a las funciones /api
     Object.assign(process.env, env);
-    server.middlewares.use('/api/google-reviews', async (req, res) => {
-      try {
-        const mod = await server.ssrLoadModule('/api/google-reviews.js');
-        await mod.default(req, res);
-      } catch (e) {
-        res.statusCode = 500;
-        res.end(JSON.stringify({ error: e.message }));
-      }
-    });
+    const mountRoute = (routePath, modulePath) => {
+      server.middlewares.use(routePath, async (req, res) => {
+        try {
+          await hydrateVercelReq(req);
+          const mod = await server.ssrLoadModule(modulePath);
+          await mod.default(req, res);
+        } catch (e) {
+          res.statusCode = 500;
+          res.end(JSON.stringify({ error: e.message }));
+        }
+      });
+    };
+    mountRoute('/api/google-reviews', '/api/google-reviews.js');
+    mountRoute('/api/payments/webpay-create', '/api/payments/webpay-create.js');
+    mountRoute('/api/payments/webpay-return', '/api/payments/webpay-return.js');
+    mountRoute('/api/send-email', '/api/send-email.js');
   },
 });
 

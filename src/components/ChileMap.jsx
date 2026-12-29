@@ -14,7 +14,7 @@ const logoIcon = new L.Icon({
   className: 'custom-logo-marker'
 });
 
-const regionesChile = [
+export const regionesChile = [
   { id: 1, nombre: 'Arica y Parinacota', lat: -18.4746, lng: -70.2979, guias: 12 },
   { id: 2, nombre: 'Tarapacá', lat: -20.2307, lng: -70.1357, guias: 15 },
   { id: 3, nombre: 'Antofagasta', lat: -23.6509, lng: -70.3975, guias: 28 },
@@ -33,7 +33,7 @@ const regionesChile = [
   { id: 16, nombre: 'Magallanes', lat: -53.1638, lng: -70.9171, guias: 33 },
 ];
 
-const ChileMap = () => {
+const ChileMap = ({ onSelectRegion = null, selectedRegion = null }) => {
   const [regiones, setRegiones] = useState(regionesChile);
   const chileCenter = [-35.6751, -71.543]; // Center of Chile
 
@@ -88,23 +88,42 @@ const ChileMap = () => {
         url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
       />
       
-      {regiones.map((region) => (
-        <Marker 
-          key={region.id} 
-          position={[region.lat, region.lng]} 
-          icon={logoIcon}
-        >
-          <Popup>
-            <div className="map-popup-content">
-              <h4>{region.nombre}</h4>
-              <p className="guide-count">
-                <strong>{region.guias}</strong> guías registrados
-              </p>
-              <a href="/guias" className="popup-link">Ver directorio</a>
-            </div>
-          </Popup>
-        </Marker>
-      ))}
+      {regiones.map((region) => {
+        const isSelected = selectedRegion && selectedRegion.toLowerCase() === region.nombre.toLowerCase();
+        return (
+          <Marker 
+            key={region.id} 
+            position={[region.lat, region.lng]} 
+            icon={logoIcon}
+            eventHandlers={{
+              click: () => {
+                if (onSelectRegion) onSelectRegion(region.nombre);
+              }
+            }}
+          >
+            <Popup>
+              <div className="map-popup-content">
+                <h4 style={isSelected ? { color: '#0E5B4C', fontWeight: 800 } : {}}>{region.nombre}</h4>
+                <p className="guide-count">
+                  <strong>{region.guias}</strong> guías registrados
+                </p>
+                {onSelectRegion ? (
+                  <button
+                    type="button"
+                    className="popup-link"
+                    style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left', fontWeight: 700 }}
+                    onClick={() => onSelectRegion(region.nombre)}
+                  >
+                    Filtrar guías de esta región →
+                  </button>
+                ) : (
+                  <a href="/guias" className="popup-link">Ver directorio</a>
+                )}
+              </div>
+            </Popup>
+          </Marker>
+        );
+      })}
     </MapContainer>
   );
 };

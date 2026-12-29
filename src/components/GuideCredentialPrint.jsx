@@ -1,8 +1,14 @@
 import React from 'react';
 import { Check } from 'lucide-react';
+import { generateQrSvgDataUrl } from '../utils/qrCodeSvg';
 
 const GuideCredentialPrint = ({ guia, images, levelInfo, innerRef }) => {
   if (!guia) return null;
+
+  const verificationUrl = `https://guiaalacarta.cl/guias/${encodeURIComponent(guia.id || guia.original_id || guia.codigo || '')}`;
+  const qrCodeSrc =
+    images?.qrCode ||
+    generateQrSvgDataUrl(verificationUrl, { size: 220, darkColor: '#0A3B31', lightColor: '#ffffff' });
 
   return (
     <div
@@ -82,8 +88,9 @@ const GuideCredentialPrint = ({ guia, images, levelInfo, innerRef }) => {
             )}
             <div style={{ display: 'flex', gap: '8px' }}>
               {guia.idiomas?.map((lang, idx) => {
-                const flagSrc = images[`flag_${lang}`];
-                if (flagSrc) return <img key={idx} src={flagSrc} style={{ height: '24px', width: '36px', objectFit: 'cover', borderRadius: '3px' }} alt={lang} />;
+                const langName = typeof lang === 'object' && lang !== null ? lang.idioma || '' : String(lang || '');
+                const flagSrc = images[`flag_${langName}`];
+                if (flagSrc) return <img key={idx} src={flagSrc} style={{ height: '24px', width: '36px', objectFit: 'cover', borderRadius: '3px' }} alt={langName} />;
                 return null;
               })}
             </div>
@@ -153,6 +160,79 @@ const GuideCredentialPrint = ({ guia, images, levelInfo, innerRef }) => {
           ))}
         </div>
       </div>
+
+      {/* QR VERIFICATION BLOCK */}
+      {qrCodeSrc && (
+        <div
+          style={{
+            marginTop: '30px',
+            padding: '28px 40px',
+            background: 'rgba(0,0,0,0.25)',
+            border: '1px solid rgba(255,255,255,0.08)',
+            borderRadius: '40px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '28px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
+            <div
+              style={{
+                width: '104px',
+                height: '104px',
+                background: '#ffffff',
+                borderRadius: '18px',
+                padding: '6px',
+                boxSizing: 'border-box',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <img
+                src={qrCodeSrc}
+                alt="QR Verificación Oficial"
+                style={{ width: '92px', height: '92px', objectFit: 'contain', display: 'block' }}
+              />
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <span
+                style={{
+                  fontSize: '0.85rem',
+                  fontWeight: 800,
+                  letterSpacing: '1.5px',
+                  color: levelInfo?.accent || '#9FC05A',
+                  textTransform: 'uppercase',
+                }}
+              >
+                VERIFICACIÓN OFICIAL
+              </span>
+              <div style={{ fontSize: '1.15rem', fontWeight: 600, color: '#ffffff' }}>
+                Escanea para validar perfil en guiaalacarta.cl
+              </div>
+              <div style={{ fontSize: '0.9rem', color: 'rgba(255,255,255,0.65)' }}>
+                {verificationUrl}
+              </div>
+            </div>
+          </div>
+          <div
+            style={{
+              background: 'rgba(255,255,255,0.1)',
+              color: '#ffffff',
+              padding: '10px 22px',
+              borderRadius: '50px',
+              fontWeight: 700,
+              fontSize: '1.05rem',
+              letterSpacing: '1px',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {guia.codigo}
+          </div>
+        </div>
+      )}
       
     </div>
   );

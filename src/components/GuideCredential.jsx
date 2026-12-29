@@ -3,14 +3,47 @@ import { X, Check, MessageSquare, Mail, Download, Phone, Loader2, Star, Award, S
 import html2canvas from 'html2canvas';
 import download from 'downloadjs';
 import GuideCredentialPrint from './GuideCredentialPrint';
+import { QRCodeSVG, generateQrSvgDataUrl } from '../utils/qrCodeSvg';
 import './GuideCredential.css';
 
 const GuideCredential = ({ guia, onClose, isExample = false }) => {
   const [showContactOptions, setShowContactOptions] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
-  
+  const [exportData, setExportData] = useState(null);
 
   if (!guia) return null;
+
+  const getLangName = (lang) =>
+    (typeof lang === 'object' && lang !== null ? lang.idioma || '' : String(lang || '')).trim();
+  const profileImage = guia.imagen || guia.url_foto || '/logo.webp';
+  const normalizedIdiomas = Array.isArray(guia.idiomas)
+    ? guia.idiomas.map(getLangName).filter(Boolean)
+    : [];
+  const normalizedFormacion = Array.isArray(guia.formacion)
+    ? guia.formacion
+    : guia.educacion
+    ? String(guia.educacion).split('\n').map((s) => s.trim()).filter(Boolean)
+    : null;
+  const rawExpStr = guia.rutas_experiencia || guia.experiencia_terreno || '';
+  const normalizedExperiencia = Array.isArray(guia.experiencia)
+    ? guia.experiencia
+    : rawExpStr
+    ? String(rawExpStr).split(/[\n,]+/).map((s) => s.trim()).filter(Boolean)
+    : null;
+  const normalizedCerts = guia.certificaciones || {
+    sernatur: Boolean(guia.url_sernatur),
+    wfr: Boolean(guia.url_primeros_auxilios),
+  };
+  const normalizedGuia = {
+    ...guia,
+    imagen: profileImage,
+    idiomas: normalizedIdiomas,
+    formacion: normalizedFormacion,
+    experiencia: normalizedExperiencia,
+    certificaciones: normalizedCerts,
+  };
+
+  const verificationUrl = `https://guiaalacarta.cl/guias/${encodeURIComponent(guia.id || guia.original_id || guia.codigo || '')}`;
 
   const contactInfo = {
     whatsapp: '56956048293',
@@ -34,8 +67,6 @@ const GuideCredential = ({ guia, onClose, isExample = false }) => {
     link.click();
     document.body.removeChild(link);
   };
-
-  const [exportData, setExportData] = useState(null);
 
   // Función para pre-cargar cualquier imagen como Base64
   const fetchToBase64 = async (url) => {
@@ -67,14 +98,15 @@ const GuideCredential = ({ guia, onClose, isExample = false }) => {
         verified: await fetchToBase64('/sello-verificado.webp?v=5'),
         flagChile: await fetchToBase64(getFlagUrl('Chile')),
         iconVoz: await fetchToBase64('/icono-voz.webp'),
-        profile: await fetchToBase64(guia.imagen),
+        profile: await fetchToBase64(profileImage),
         sernatur: await fetchToBase64('/sernatur.webp'),
         wfr: await fetchToBase64('/wfr.webp'),
-        wafa: await fetchToBase64('/wafa.webp')
+        wafa: await fetchToBase64('/wafa.webp'),
+        qrCode: generateQrSvgDataUrl(verificationUrl, { size: 220, darkColor: '#0A3B31', lightColor: '#ffffff' })
       };
       
-      if (guia.idiomas) {
-        for (const lang of guia.idiomas) {
+      if (normalizedIdiomas.length > 0) {
+        for (const lang of normalizedIdiomas) {
           images[`flag_${lang}`] = await fetchToBase64(getFlagUrl(lang));
         }
       }
@@ -110,7 +142,7 @@ const GuideCredential = ({ guia, onClose, isExample = false }) => {
           try {
             await navigator.share({ files: [file], title: `Credencial ${guia.nombre}` });
             return;
-          } catch (shareErr) {
+          } catch {
             // Cancelado
           }
         }
@@ -200,9 +232,9 @@ const GuideCredential = ({ guia, onClose, isExample = false }) => {
                 <img src="/icono-voz.webp" alt="Voz" crossOrigin="anonymous" />
               </div>
               <div className="v2-flags-row">
-                {guia.idiomas?.map((lang, idx) => (
+                {normalizedIdiomas.length > 0 ? normalizedIdiomas.map((lang, idx) => (
                   <img key={idx} src={getFlagUrl(lang)} alt={lang} className="v2-lang-flag" crossOrigin="anonymous" />
-                )) || <span className="v2-no-data">No especificado</span>}
+                )) : <span className="v2-no-data">No especificado</span>}
               </div>
             </div>
           </div>
@@ -212,29 +244,29 @@ const GuideCredential = ({ guia, onClose, isExample = false }) => {
         <div className="credential-middle-content">
           <div className="v2-left-pane">
             <div className="v2-profile-img-container">
-              <img src={guia.imagen} alt={guia.nombre} className="v2-profile-img" crossOrigin="anonymous" />
+              <img src={profileImage} alt={guia.nombre} className="v2-profile-img" crossOrigin="anonymous" />
             </div>
             
             {/* COMPATIBILIDAD CON AMBOS FORMATOS DE CERTIFICACIONES */}
             {(
-              (Array.isArray(guia.certificaciones) && guia.certificaciones.length > 0) || 
-              (guia.certificaciones?.sernatur || guia.certificaciones?.wfr || guia.certificaciones?.wafa)
+              (Array.isArray(normalizedCerts) && normalizedCerts.length > 0) || 
+              (normalizedCerts?.sernatur || normalizedCerts?.wfr || normalizedCerts?.wafa)
             ) && (
               <div className="v2-seals-column">
-                {guia.certificaciones?.sernatur && (
+                {normalizedCerts?.sernatur && (
                   <div className="v2-seal-wrapper"><img src="/sernatur.webp" alt="Sernatur" className="v2-seal-img" crossOrigin="anonymous" /></div>
                 )}
-                {guia.certificaciones?.wfr && (
+                {normalizedCerts?.wfr && (
                   <div className="v2-seal-wrapper"><img src="/wfr.webp" alt="WFR" className="v2-seal-img" crossOrigin="anonymous" /></div>
                 )}
-                {guia.certificaciones?.wafa && !guia.certificaciones?.wfr && (
+                {normalizedCerts?.wafa && !normalizedCerts?.wfr && (
                   <div className="v2-seal-wrapper"><img src="/wafa.webp" alt="WAFA" className="v2-seal-img" crossOrigin="anonymous" /></div>
                 )}
                 
-                {Array.isArray(guia.certificaciones) && guia.certificaciones.includes('SERNATUR') && (
+                {Array.isArray(normalizedCerts) && normalizedCerts.includes('SERNATUR') && (
                   <div className="v2-seal-wrapper"><img src="/sernatur.webp" alt="Sernatur" className="v2-seal-img" crossOrigin="anonymous" /></div>
                 )}
-                {Array.isArray(guia.certificaciones) && guia.certificaciones.includes('Primeros Auxilios') && !guia.certificaciones?.wfr && (
+                {Array.isArray(normalizedCerts) && normalizedCerts.includes('Primeros Auxilios') && !normalizedCerts?.wfr && (
                   <div className="v2-seal-wrapper"><img src="/wfr.webp" alt="WFR" className="v2-seal-img" crossOrigin="anonymous" /></div>
                 )}
               </div>
@@ -249,7 +281,7 @@ const GuideCredential = ({ guia, onClose, isExample = false }) => {
             <div className="v2-formation-container">
               <h3>Formación Profesional</h3>
               <ul>
-                {guia.formacion?.map((item, idx) => (
+                {normalizedFormacion?.map((item, idx) => (
                   <li key={idx}>{item}</li>
                 )) || <li>Información en proceso</li>}
               </ul>
@@ -261,11 +293,23 @@ const GuideCredential = ({ guia, onClose, isExample = false }) => {
         <div className="credential-bottom-experience">
           <h3 className="v2-exp-title">Experiencia en Terreno</h3>
           <div className="v2-experience-grid">
-            {guia.experiencia?.map((item, idx) => (
+            {normalizedExperiencia?.map((item, idx) => (
               <div key={idx} className="v2-exp-item">
                 <span className="v2-bullet">•</span> {item}
               </div>
             )) || <div className="v2-exp-item">Amplia experiencia en terreno</div>}
+          </div>
+        </div>
+
+        {/* QR VERIFICATION BLOCK */}
+        <div className="credential-qr-footer">
+          <div className="v2-qr-box">
+            <QRCodeSVG value={verificationUrl} size={76} fgColor="#0A3B31" bgColor="#ffffff" />
+          </div>
+          <div className="v2-qr-info">
+            <span className="v2-qr-badge">VERIFICACIÓN OFICIAL</span>
+            <p className="v2-qr-desc">Escanea para validar perfil en guiaalacarta.cl</p>
+            <span className="v2-qr-code-tag">{guia.codigo}</span>
           </div>
         </div>
 
@@ -338,7 +382,7 @@ const GuideCredential = ({ guia, onClose, isExample = false }) => {
       {exportData && (
         <div style={{ position: 'absolute', top: '-15000px', left: '-15000px' }}>
           <div id="credential-print-node">
-            <GuideCredentialPrint guia={guia} images={exportData} levelInfo={levelInfo} />
+            <GuideCredentialPrint guia={normalizedGuia} images={exportData} levelInfo={levelInfo} />
           </div>
         </div>
       )}

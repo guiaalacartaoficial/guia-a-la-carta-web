@@ -11,7 +11,6 @@ const LazyBackground = ({ src, className, children, style, ...props }) => {
   const ref = useRef(null);
 
   useEffect(() => {
-    setBgUrl(src);
     const el = ref.current;
     if (!el || !src) return;
 

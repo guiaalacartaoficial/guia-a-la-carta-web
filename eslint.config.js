@@ -24,6 +24,26 @@ export default defineConfig([
     },
     rules: {
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      'react-refresh/only-export-components': [
+        'error',
+        {
+          allowConstantExport: true,
+          allowExportNames: [
+            'regionesChile',
+            'useToast',
+            'exportarEvaluacionesExcel',
+            'exportarPagosFacturasB2BExcel',
+            'exportarCobroSemanalB2BExcel',
+            'exportarServiciosTiendaExcel',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['api/**/*.js', 'vite.config.js'],
+    languageOptions: {
+      globals: globals.node,
     },
   },
 ])

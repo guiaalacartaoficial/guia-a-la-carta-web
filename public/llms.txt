@@ -1,17 +1,29 @@
-# Guía a la Carta
+# Guía a la Carta — Red de Turismo Certificado en Chile
 
-Tu red confiable de guías turísticos y coordinadores certificados en todo Chile. Soluciones operativas flexibles y profesionales para empresas de turismo, agencias y hoteles.
+Tu red confiable de guías turísticos y coordinadores certificados en todo Chile. Plataforma B2B/B2C que conecta agencias de viajes, operadores, hoteles y viajeros particulares con guías validados con credencial SERNATUR.
 
-## Información Principal
+## Secciones Principales y Marketplace
 
-- [Inicio](https://guiaalacarta.cl/) - Red de guías y soluciones de turismo.
-- [Servicios](https://guiaalacarta.cl/servicios) - Provisión de guías, soporte logístico, Guía SOS y DrivePlus+.
-- [Nuestros Guías](https://guiaalacarta.cl/guias) - Directorio de guías certificados.
-- [Quiénes Somos](https://guiaalacarta.cl/quienes-somos) - Historia, equipo y estándares.
-- [Relatos](https://guiaalacarta.cl/relatos) - Historias y bitácora de experiencias de guías en Chile.
-- [Contacto](https://guiaalacarta.cl/contacto) - Cotizar y agendar reuniones.
+- [Inicio](https://guiaalacarta.cl/) - Ecosistema de turismo certificado y soluciones para operadores.
+- [Directorio de Guías](https://guiaalacarta.cl/guias) - Filtros avanzados por región, idiomas nativos/fluidos y especialidades de guiado.
+- [Tienda y Catálogo](https://guiaalacarta.cl/tienda) - Paquetes de guiado (Medio Día, Día Completo, Bilingüe, Alta Montaña) y reserva directa.
+- [Wizard de Reserva](https://guiaalacarta.cl/reservar) - Cotizador inteligente en 4 pasos con match automático o selección manual y pasarela Webpay Plus.
+- [Servicios Corporativos](https://guiaalacarta.cl/servicios) - Provisión de guías, soporte logístico, Guía SOS para urgencias y DrivePlus+.
+- [Portal B2B Empresas](https://guiaalacarta.cl/portal-b2b) - Gestión de solicitudes corporativas, liquidaciones y facturación semanal consolidada (lunes a lunes).
+- [Registro de Empresas](https://guiaalacarta.cl/registro-empresa) - Registro para agencias y operadores turísticos con validación de RUT Módulo 11.
+- [Evaluación y Reseñas](https://guiaalacarta.cl/evaluar) - Sistema de prueba social con insignias de honor (Puntualidad, Dominio del Idioma, Conocimiento Histórico, Trato Amable, Seguridad).
+- [Quiénes Somos](https://guiaalacarta.cl/quienes-somos) - Historia, equipo y estándares de validación.
+- [Relatos](https://guiaalacarta.cl/relatos) - Historias, crónicas y bitácora de experiencias de guías en Chile.
+- [Contacto](https://guiaalacarta.cl/contacto) - Contacto directo para alianzas comerciales.
 
-## Postulaciones y Registro
+## Postulaciones y Talento
 
-- [Postulación de Guías](https://guiaalacarta.cl/postular-guia) - Únete como guía profesional certificado.
-- [Postulación de Estudiantes](https://guiaalacarta.cl/postular-estudiante) - Pasantías y red de guías Junior.
+- [Postulación de Guías](https://guiaalacarta.cl/postular-guia) - Registro de guías profesionales certificados SERNATUR.
+- [Postulación de Estudiantes](https://guiaalacarta.cl/postular-estudiante) - Pasantías profesionales y red de guías Junior.
+
+## Especificaciones y Reglas del Marketplace
+
+- Cobertura: Todo el territorio chileno (desde Arica y Parinacota hasta Magallanes y Antártica Chilena).
+- Medios de Pago: Webpay Plus de Transbank para clientes particulares y facturación semanal (de lunes a lunes con 3 días de gracia) para empresas B2B acreditadas.
+- Verificación: Revisión de credencial SERNATUR, antecedentes, primeros auxilios vigentes y pitch de audio/video en idiomas postulados.
+- Tiempos de Respuesta: SLA garantizado de 12 horas para aceptación de servicios asignados a guías.
