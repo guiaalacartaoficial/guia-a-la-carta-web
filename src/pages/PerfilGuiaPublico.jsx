@@ -19,6 +19,7 @@ import {
   Clock,
   Lock,
   Volume2,
+  VolumeX,
   Video,
   CheckCircle,
   Maximize2,
@@ -46,6 +47,7 @@ import { regionesChile } from '../components/ChileMap';
 import SEOHead from '../components/SEOHead';
 import analyticsService from '../services/analyticsService';
 import GuideSocialFeed from '../components/GuideSocialFeed';
+import { getLanguageFlagSrc } from '../utils/languageFlags';
 import './PerfilGuiaPublico.css';
 
 // Pin personalizado oficial de Guía a la Carta
@@ -57,13 +59,16 @@ const guidePinIcon = new L.Icon({
   className: 'custom-logo-marker',
 });
 
-const FLAG_MAP = {
-  Español: 'https://flagcdn.com/w40/es.png',
-  Inglés: 'https://flagcdn.com/w40/us.png',
-  Portugués: 'https://flagcdn.com/w40/br.png',
-  Francés: 'https://flagcdn.com/w40/fr.png',
-  Alemán: 'https://flagcdn.com/w40/de.png',
-  Italiano: 'https://flagcdn.com/w40/it.png',
+const DEMO_PITCH_URLS = [
+  '/audio/pitch-sample.wav',
+  '/audio/pitch-english.wav',
+  '/audio/pitch-portuguese.wav',
+];
+
+const hasRealPitchUrl = (url) => {
+  const clean = String(url || '').trim();
+  if (!clean) return false;
+  return !DEMO_PITCH_URLS.some((demo) => clean.endsWith(demo));
 };
 
 const PerfilGuiaPublico = ({
@@ -264,21 +269,14 @@ const PerfilGuiaPublico = ({
     loadPublicProfile();
   }, [id, previewRecord, previewRole]);
 
-  const galleryPhotos =
-    Array.isArray(profile?.galeria_fotos) && profile.galeria_fotos.length > 0
-      ? profile.galeria_fotos
-      : (() => {
-          const seed =
-            (String(profile?.id || '1')
-              .split('')
-              .reduce((acc, c) => acc + c.charCodeAt(0), 0)) % 12;
-          const photos = [];
-          for (let i = 0; i < 6; i++) {
-            const num = String(((seed + i) % 18) + 1).padStart(2, '0');
-            photos.push(`/gallery/temporada-2026-${num}.webp`);
-          }
-          return photos;
-        })();
+  const galleryPhotos = Array.isArray(profile?.galeria_fotos)
+    ? profile.galeria_fotos.filter(
+        (url) =>
+          typeof url === 'string' &&
+          url.trim() !== '' &&
+          !url.includes('/gallery/temporada-2026-')
+      )
+    : [];
 
   useEffect(() => {
     if (activePhotoIndex === null) return;
@@ -339,39 +337,24 @@ const PerfilGuiaPublico = ({
     ? getOptimizedImageUrl(profile.url_foto, 400, 400, 82)
     : '/guias/guia1.webp';
 
-  const headline =
-    profile.titular_profesional ||
-    `${levelLabel} Certificado · Especialista en Operaciones Turísticas en ${regionBase}`;
+  const headline = String(profile.titular_profesional || '').trim();
 
   const idiomasArray = Array.isArray(profile.idiomas)
-    ? profile.idiomas.map((i) => {
-        const idioma = typeof i === 'object' ? i.idioma || 'Español' : String(i);
-        const nivel = typeof i === 'object' ? i.nivel || 'Avanzado' : 'Fluido';
-        let pitch_url = typeof i === 'object' ? i.pitch_url || '' : '';
-        let pitch_tipo = typeof i === 'object' ? i.pitch_tipo || 'audio' : 'audio';
-        let pitch_nombre = typeof i === 'object' ? i.pitch_nombre || '' : '';
+    ? profile.idiomas
+        .map((i) => {
+          const idioma = typeof i === 'object' ? String(i.idioma || '').trim() : String(i || '').trim();
+          if (!idioma) return null;
+          const nivel = typeof i === 'object' ? i.nivel || '' : '';
+          const rawPitchUrl = typeof i === 'object' ? i.pitch_url || '' : '';
+          const hasAudio = hasRealPitchUrl(rawPitchUrl);
+          const pitch_url = hasAudio ? rawPitchUrl : '';
+          const pitch_tipo = typeof i === 'object' ? i.pitch_tipo || 'audio' : 'audio';
+          const pitch_nombre = typeof i === 'object' ? i.pitch_nombre || '' : '';
 
-        // Si no tiene pitch_url asignado, proveer muestra de audio oficial
-        if (!pitch_url) {
-          pitch_url = idioma.toLowerCase().includes('ingl')
-            ? '/audio/pitch-english.wav'
-            : idioma.toLowerCase().includes('port')
-            ? '/audio/pitch-portuguese.wav'
-            : '/audio/pitch-sample.wav';
-          pitch_tipo = 'audio';
-        }
-
-        return { idioma, nivel, pitch_url, pitch_tipo, pitch_nombre };
-      })
-    : [
-        {
-          idioma: 'Español',
-          nivel: 'Nativo',
-          pitch_url: '/audio/pitch-sample.wav',
-          pitch_tipo: 'audio',
-          pitch_nombre: 'Pitch_Espanol.wav',
-        },
-      ];
+          return { idioma, nivel, pitch_url, pitch_tipo, pitch_nombre, hasAudio };
+        })
+        .filter(Boolean)
+    : [];
 
   const educationItems = String(profile.educacion || '')
     .split('\n')
@@ -386,19 +369,13 @@ const PerfilGuiaPublico = ({
 
   const tiposSlugs = Array.isArray(profile.tipos_guia) ? profile.tipos_guia : [];
   const tiposOtros = Array.isArray(profile.tipos_guia_otros) ? profile.tipos_guia_otros : [];
-  const equipamientoList =
-    Array.isArray(profile.equipamiento) && profile.equipamiento.length > 0
-      ? profile.equipamiento
-      : [
-          ...(profile.url_primeros_auxilios ? ['Botiquín Primeros Auxilios (WFR/WAFA)'] : []),
-          ...(profile.habilitado_sii === 'si' ? ['Emisión de Boleta de Honorarios SII'] : []),
-          'Coordinación de Grupos en Terreno',
-        ];
+  const equipamientoList = Array.isArray(profile.equipamiento)
+    ? profile.equipamiento.filter((item) => typeof item === 'string' && item.trim() !== '')
+    : [];
 
-  const modalidadesList =
-    Array.isArray(profile.modalidades) && profile.modalidades.length > 0
-      ? profile.modalidades
-      : ['Full Day', 'Half Day', 'Circuitos Multi-día'];
+  const modalidadesList = Array.isArray(profile.modalidades)
+    ? profile.modalidades.filter((item) => typeof item === 'string' && item.trim() !== '')
+    : [];
 
   const handleShareProfile = () => {
     const shareUrl = `${window.location.origin}/guias/${profile.id}`;
@@ -513,7 +490,7 @@ const PerfilGuiaPublico = ({
                 </div>
 
                 <h1 className="profile-name-heading">{protectedName}</h1>
-                <p className="profile-headline">{headline}</p>
+                {headline && <p className="profile-headline">{headline}</p>}
 
                 <div className="profile-meta-row">
                   <span className="profile-meta-item">
@@ -527,10 +504,12 @@ const PerfilGuiaPublico = ({
                       {profile.edad} años
                     </span>
                   )}
-                  <span className="profile-meta-item">
-                    <Globe size={15} color="#0E5B4C" />
-                    {idiomasArray.map((i) => i.idioma).join(' · ')}
-                  </span>
+                  {idiomasArray.length > 0 && (
+                    <span className="profile-meta-item">
+                      <Globe size={15} color="#0E5B4C" />
+                      {idiomasArray.map((i) => i.idioma).join(' · ')}
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
@@ -604,12 +583,14 @@ const PerfilGuiaPublico = ({
               </div>
               <div>
                 <strong>
-                  {ratingSummary.avg.toFixed(1)} ★ Calificación B2B
+                  {ratingSummary.count > 0
+                    ? `${ratingSummary.avg.toFixed(1)} ★ Calificación B2B`
+                    : 'Sin evaluaciones B2B aún'}
                 </strong>
                 <span>
                   {ratingSummary.count > 0
                     ? `${ratingSummary.count} evaluaciones de agencias`
-                    : 'Respaldo operativo 100% garantizado'}
+                    : 'Aún no registra evaluaciones de agencias'}
                 </span>
               </div>
             </div>
@@ -635,10 +616,13 @@ const PerfilGuiaPublico = ({
               <h3 className="profile-section-title">
                 <Compass size={20} /> Presentación y Perfil Profesional
               </h3>
-              <p className="profile-bio-text">
-                {profile.biografia ||
-                  'Profesional certificado de la red Guía a la Carta, especializado en conducción de grupos, interpretación del patrimonio natural y cultural de Chile y coordinación logística para operadores turísticos.'}
-              </p>
+              {profile.biografia && String(profile.biografia).trim() ? (
+                <p className="profile-bio-text">{profile.biografia}</p>
+              ) : (
+                <p style={{ color: '#64748b', margin: 0, fontSize: '0.9rem' }}>
+                  Sin presentación registrada por este guía aún.
+                </p>
+              )}
 
               {/* ESPECIALIDADES */}
               {(tiposSlugs.length > 0 || tiposOtros.length > 0) && (
@@ -678,8 +662,8 @@ const PerfilGuiaPublico = ({
                   ))}
                 </div>
               ) : (
-                <p style={{ color: '#64748b', margin: 0 }}>
-                  Experiencia operativa verificada en rutas de la región {regionBase}.
+                <p style={{ color: '#64748b', margin: 0, fontSize: '0.9rem' }}>
+                  Sin rutas ni experiencia en terreno registradas aún.
                 </p>
               )}
 
@@ -733,7 +717,9 @@ const PerfilGuiaPublico = ({
                     ))}
                   </ul>
                 ) : (
-                  <p style={{ color: '#64748b', margin: 0 }}>Formación profesional validada por Guía a la Carta.</p>
+                  <p style={{ color: '#64748b', margin: 0, fontSize: '0.9rem' }}>
+                    Sin formación académica registrada aún.
+                  </p>
                 )}
               </div>
             </div>
@@ -793,16 +779,19 @@ const PerfilGuiaPublico = ({
             )}
 
             {/* GALERÍA DE FOTOS EN TERRENO */}
-            {galleryPhotos.length > 0 && (
-              <div className="profile-section-card">
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
-                  <h3 className="profile-section-title" style={{ margin: 0 }}>
-                    <Camera size={20} /> Galería de Fotos en Terreno
-                  </h3>
+            <div className="profile-section-card">
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+                <h3 className="profile-section-title" style={{ margin: 0 }}>
+                  <Camera size={20} /> Galería de Fotos en Terreno
+                </h3>
+                {galleryPhotos.length > 0 && (
                   <span style={{ fontSize: '0.78rem', color: '#64748b', fontWeight: 600, background: '#f1f5f9', padding: '0.25rem 0.65rem', borderRadius: '12px' }}>
-                    {galleryPhotos.length} fotos · Clic para ampliar
+                    {galleryPhotos.length} {galleryPhotos.length === 1 ? 'foto' : 'fotos'} · Clic para ampliar
                   </span>
-                </div>
+                )}
+              </div>
+
+              {galleryPhotos.length > 0 ? (
                 <div className="profile-gallery-grid">
                   {galleryPhotos.map((imgUrl, idx) => (
                     <div
@@ -825,8 +814,43 @@ const PerfilGuiaPublico = ({
                     </div>
                   ))}
                 </div>
-              </div>
-            )}
+              ) : (
+                <div
+                  style={{
+                    background: '#f8fafc',
+                    border: '1px dashed #cbd5e1',
+                    borderRadius: '12px',
+                    padding: '2rem 1.25rem',
+                    textAlign: 'center',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: '0.5rem',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: '44px',
+                      height: '44px',
+                      borderRadius: '50%',
+                      background: '#e2e8f0',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: '#64748b',
+                    }}
+                  >
+                    <Camera size={22} />
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#334155' }}>
+                    Sin fotos en terreno
+                  </p>
+                  <p style={{ margin: 0, fontSize: '0.84rem', color: '#64748b' }}>
+                    Aún no hay fotos disponibles de este guía.
+                  </p>
+                </div>
+              )}
+            </div>
 
             {/* BITÁCORA EN TERRENO Y COMUNIDAD SOCIAL */}
             <GuideSocialFeed
@@ -845,49 +869,67 @@ const PerfilGuiaPublico = ({
                 <Globe size={20} /> Idiomas de Guiado
               </h3>
               <div className="profile-lang-list">
-                {idiomasArray.map((item, idx) => (
-                  <div key={idx} className="profile-lang-row">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      {FLAG_MAP[item.idioma] && (
-                        <img
-                          src={FLAG_MAP[item.idioma]}
-                          alt={item.idioma}
-                          style={{ width: '24px', height: '16px', objectFit: 'cover', borderRadius: '3px' }}
-                        />
-                      )}
-                      <div>
-                        <strong style={{ color: '#1e293b', fontSize: '0.9rem', display: 'block' }}>{item.idioma}</strong>
-                        <span style={{ fontSize: '0.74rem', fontWeight: 600, color: 'var(--c-primary)' }}>
-                          {item.nivel}
-                        </span>
+                {idiomasArray.length > 0 ? idiomasArray.map((item, idx) => {
+                  const flagSrc = getLanguageFlagSrc(item.idioma);
+                  return (
+                    <div key={idx} className="profile-lang-row">
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        {flagSrc && (
+                          <img
+                            src={flagSrc}
+                            alt={item.idioma}
+                            style={{ width: '24px', height: '16px', objectFit: 'cover', borderRadius: '3px', border: '1px solid #e2e8f0' }}
+                          />
+                        )}
+                        <div>
+                          <strong style={{ color: '#1e293b', fontSize: '0.9rem', display: 'block' }}>{item.idioma}</strong>
+                          {item.nivel && (
+                            <span style={{ fontSize: '0.74rem', fontWeight: 600, color: 'var(--c-primary)' }}>
+                              {item.nivel}
+                            </span>
+                          )}
+                        </div>
                       </div>
-                    </div>
 
-                    <button
-                      type="button"
-                      className="profile-lang-pitch-btn"
-                      onClick={() =>
-                        setActivePitchModal({
-                          ...item,
-                          guiaNombre: protectedName,
-                        })
-                      }
-                      title={`Reproducir pitch de presentación en ${item.idioma}`}
-                    >
-                      {item.pitch_tipo === 'video' ? (
-                        <>
-                          <Video size={13} />
-                          <span>Ver Pitch</span>
-                        </>
-                      ) : (
-                        <>
-                          <Volume2 size={13} />
-                          <span>Escuchar</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                ))}
+                      <button
+                        type="button"
+                        className="profile-lang-pitch-btn"
+                        style={
+                          item.hasAudio
+                            ? undefined
+                            : { opacity: 0.65, background: '#64748b' }
+                        }
+                        onClick={() =>
+                          setActivePitchModal({
+                            ...item,
+                            guiaNombre: protectedName,
+                          })
+                        }
+                        title={
+                          item.hasAudio
+                            ? `Reproducir pitch de presentación en ${item.idioma}`
+                            : 'Aún no se encuentra disponible audio o video para este guía.'
+                        }
+                      >
+                        {item.hasAudio && item.pitch_tipo === 'video' ? (
+                          <>
+                            <Video size={13} />
+                            <span>Ver Pitch</span>
+                          </>
+                        ) : (
+                          <>
+                            {item.hasAudio ? <Volume2 size={13} /> : <VolumeX size={13} />}
+                            <span>Escuchar</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  );
+                }) : (
+                  <p style={{ color: '#64748b', margin: 0, fontSize: '0.88rem' }}>
+                    Sin idiomas registrados por este guía aún.
+                  </p>
+                )}
               </div>
               <div style={{ marginTop: '12px', padding: '8px 10px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <CheckCircle size={15} color="#16a34a" style={{ flexShrink: 0 }} />
@@ -905,22 +947,34 @@ const PerfilGuiaPublico = ({
               <p style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b', margin: '0 0 0.5rem', textTransform: 'uppercase' }}>
                 Modalidades Operativas
               </p>
-              <div className="profile-chips-wrap" style={{ marginBottom: '1.25rem' }}>
-                {modalidadesList.map((mod, idx) => (
-                  <span key={idx} className="profile-specialty-chip" style={{ fontSize: '0.78rem' }}>
-                    <Clock size={13} /> {mod}
-                  </span>
-                ))}
-              </div>
+              {modalidadesList.length > 0 ? (
+                <div className="profile-chips-wrap" style={{ marginBottom: '1.25rem' }}>
+                  {modalidadesList.map((mod, idx) => (
+                    <span key={idx} className="profile-specialty-chip" style={{ fontSize: '0.78rem' }}>
+                      <Clock size={13} /> {mod}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p style={{ color: '#64748b', margin: '0 0 1.25rem', fontSize: '0.86rem' }}>
+                  Sin modalidades operativas registradas aún.
+                </p>
+              )}
 
               <p style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b', margin: '0 0 0.5rem', textTransform: 'uppercase' }}>
                 Respaldo y Equipamiento Verificado
               </p>
-              <ul style={{ margin: 0, paddingLeft: '1.15rem', fontSize: '0.86rem', color: '#334155', lineHeight: 1.7 }}>
-                {equipamientoList.map((eq, idx) => (
-                  <li key={idx}>{eq}</li>
-                ))}
-              </ul>
+              {equipamientoList.length > 0 ? (
+                <ul style={{ margin: 0, paddingLeft: '1.15rem', fontSize: '0.86rem', color: '#334155', lineHeight: 1.7 }}>
+                  {equipamientoList.map((eq, idx) => (
+                    <li key={idx}>{eq}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p style={{ color: '#64748b', margin: 0, fontSize: '0.86rem' }}>
+                  Sin equipamiento registrado aún.
+                </p>
+              )}
             </div>
 
             {!isPreview && (
@@ -976,14 +1030,8 @@ const PerfilGuiaPublico = ({
                 imagen: avatarUrl,
                 url_foto: avatarUrl,
                 idiomas: idiomasArray.map((i) => i.idioma),
-                formacion:
-                  educationItems.length > 0
-                    ? educationItems
-                    : ['Formación profesional validada por Guía a la Carta'],
-                experiencia:
-                  experienceItems.length > 0
-                    ? experienceItems
-                    : [`Operación verificada en ${regionBase}`],
+                formacion: educationItems,
+                experiencia: experienceItems,
                 certificaciones: {
                   sernatur: Boolean(profile.url_sernatur || role === 'guia'),
                   wfr: Boolean(profile.url_primeros_auxilios),
@@ -1054,40 +1102,53 @@ const PerfilGuiaPublico = ({
               </button>
             </div>
 
-            <p style={{ fontSize: '0.86rem', color: '#475569', marginTop: 0, marginBottom: '1.25rem', lineHeight: 1.5 }}>
-              Grabación oficial de <strong>{activePitchModal.guiaNombre || 'el guía'}</strong> para validar pronunciación, dicción y vocabulario turístico en <strong>{activePitchModal.idioma}</strong>.
-            </p>
+            {activePitchModal.hasAudio && activePitchModal.pitch_url ? (
+              <>
+                <p style={{ fontSize: '0.86rem', color: '#475569', marginTop: 0, marginBottom: '1.25rem', lineHeight: 1.5 }}>
+                  Grabación oficial de <strong>{activePitchModal.guiaNombre || 'el guía'}</strong> para validar pronunciación, dicción y vocabulario turístico en <strong>{activePitchModal.idioma}</strong>.
+                </p>
 
-            <div style={{ background: '#0a3b31', borderRadius: '12px', padding: '1.25rem', textAlign: 'center', marginBottom: '1.25rem', color: '#fff' }}>
-              {activePitchModal.pitch_tipo === 'video' ? (
-                <video
-                  controls
-                  autoPlay
-                  src={activePitchModal.pitch_url}
-                  style={{ width: '100%', maxHeight: '260px', borderRadius: '8px', background: '#000' }}
-                />
-              ) : (
-                <div>
-                  <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: 'rgba(255,255,255,0.15)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px' }}>
-                    <Volume2 size={28} color="#9FC05A" />
-                  </div>
-                  <p style={{ margin: '0 0 12px', fontSize: '0.88rem', color: 'rgba(255,255,255,0.9)' }}>
-                    Reproduciendo pitch en <strong>{activePitchModal.idioma}</strong>
-                  </p>
-                  <audio
-                    controls
-                    autoPlay
-                    src={activePitchModal.pitch_url}
-                    style={{ width: '100%' }}
-                  />
+                <div style={{ background: '#0a3b31', borderRadius: '12px', padding: '1.25rem', textAlign: 'center', marginBottom: '1.25rem', color: '#fff' }}>
+                  {activePitchModal.pitch_tipo === 'video' ? (
+                    <video
+                      controls
+                      autoPlay
+                      src={activePitchModal.pitch_url}
+                      style={{ width: '100%', maxHeight: '260px', borderRadius: '8px', background: '#000' }}
+                    />
+                  ) : (
+                    <div>
+                      <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: 'rgba(255,255,255,0.15)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px' }}>
+                        <Volume2 size={28} color="#9FC05A" />
+                      </div>
+                      <p style={{ margin: '0 0 12px', fontSize: '0.88rem', color: 'rgba(255,255,255,0.9)' }}>
+                        Reproduciendo pitch en <strong>{activePitchModal.idioma}</strong>
+                      </p>
+                      <audio
+                        controls
+                        autoPlay
+                        src={activePitchModal.pitch_url}
+                        style={{ width: '100%' }}
+                      />
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
+              </>
+            ) : (
+              <div style={{ background: '#f8fafc', borderRadius: '12px', padding: '1.5rem 1.25rem', textAlign: 'center', marginBottom: '1.25rem', border: '1px solid #e2e8f0' }}>
+                <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: '#e2e8f0', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px' }}>
+                  <VolumeX size={28} color="#64748b" />
+                </div>
+                <p style={{ margin: 0, fontSize: '0.95rem', fontWeight: 600, color: '#334155', lineHeight: 1.5 }}>
+                  Aún no se encuentra disponible audio o video para este guía.
+                </p>
+              </div>
+            )}
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 12px', background: '#f0fdf4', borderRadius: '8px', border: '1px solid #bbf7d0', marginBottom: '1.25rem' }}>
               <ShieldCheck size={18} color="#16a34a" style={{ flexShrink: 0 }} />
               <span style={{ fontSize: '0.8rem', color: '#166534', lineHeight: 1.4 }}>
-                <strong>Estándar Sello Guía a la Carta:</strong> Este audio o video forma parte de los requisitos obligatorios de verificación de guías bilingües.
+                <strong>Estándar Sello Guía a la Carta:</strong> Este audio o video respalda la verificación de guías bilingües.
               </span>
             </div>
 

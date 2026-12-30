@@ -78,8 +78,6 @@ const GuideSocialFeed = ({
     try {
       const data = await fetchGuideFeed({
         guiaId,
-        autoGenerateToday: true,
-        guideRecord,
       });
       setPosts(data);
 
@@ -204,7 +202,7 @@ const GuideSocialFeed = ({
       await createGuidePost({
         guia_id: guiaId,
         guia_nombre: guideRecord?.nombres
-          ? `${guideRecord.nombres} ${guideRecord.apellido_paterno}`
+          ? [guideRecord.nombres, guideRecord.apellido_paterno].filter(Boolean).join(' ')
           : 'Guía Titular',
         guia_foto: guideRecord?.url_foto || '',
         tipo: postType,
@@ -369,10 +367,38 @@ const GuideSocialFeed = ({
           Cargando bitácora en terreno...
         </p>
       ) : posts.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '2.5rem 1rem', background: '#f8fafc', borderRadius: '14px' }}>
-          <Sparkles size={32} color="#0E5B4C" style={{ marginBottom: '8px' }} />
-          <p style={{ margin: 0, color: '#64748b', fontWeight: '700' }}>
-            El guía aún no ha publicado relatos en su bitácora.
+        <div
+          style={{
+            background: '#f8fafc',
+            border: '1px dashed #cbd5e1',
+            borderRadius: '12px',
+            padding: '2.25rem 1.25rem',
+            textAlign: 'center',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '0.5rem',
+          }}
+        >
+          <div
+            style={{
+              width: '46px',
+              height: '46px',
+              borderRadius: '50%',
+              background: '#e2e8f0',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#64748b',
+            }}
+          >
+            <Compass size={22} />
+          </div>
+          <p style={{ margin: 0, fontSize: '0.96rem', fontWeight: 700, color: '#334155' }}>
+            Aún no hay publicaciones ni servicios registrados
+          </p>
+          <p style={{ margin: 0, fontSize: '0.84rem', color: '#64748b', maxWidth: '420px', lineHeight: 1.45 }}>
+            Este guía todavía no ha publicado relatos en su bitácora ni tiene actividades en terreno publicadas.
           </p>
         </div>
       ) : (

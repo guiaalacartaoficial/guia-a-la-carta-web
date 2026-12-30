@@ -157,7 +157,7 @@ export function enrichProfileRecord(record, role = 'guia') {
       : (localExtra.equipamiento || []),
     modalidades: Array.isArray(record.modalidades) && record.modalidades.length > 0
       ? record.modalidades
-      : (localExtra.modalidades || ['Full Day', 'Half Day']),
+      : (Array.isArray(localExtra.modalidades) ? localExtra.modalidades : []),
     cambios_pendientes: record.cambios_pendientes || localStaged || null,
     estado_edicion: record.estado_edicion || (localStaged ? 'pendiente' : null),
     observacion_admin: record.observacion_admin || localNote || null,
@@ -317,7 +317,7 @@ export async function saveGuideOrStudentProfile({
     portada_url: updatedFields.portada_url || '',
     galeria_fotos: updatedFields.galeria_fotos || [],
     equipamiento: updatedFields.equipamiento || [],
-    modalidades: updatedFields.modalidades || ['Full Day', 'Half Day'],
+    modalidades: Array.isArray(updatedFields.modalidades) ? updatedFields.modalidades : [],
   };
   setLocalMap(EXTRA_FIELDS_STORAGE_KEY, extraMap);
 
@@ -402,7 +402,7 @@ export async function saveGuideOrStudentProfile({
     portada_url: updatedFields.portada_url || null,
     galeria_fotos: updatedFields.galeria_fotos || [],
     equipamiento: updatedFields.equipamiento || [],
-    modalidades: updatedFields.modalidades || ['Full Day', 'Half Day'],
+    modalidades: Array.isArray(updatedFields.modalidades) ? updatedFields.modalidades : [],
     url_carnet: updatedFields.url_carnet || currentRecord.url_carnet || null,
     url_carnet_reverso: updatedFields.url_carnet_reverso || currentRecord.url_carnet_reverso || null,
     carnet_vencimiento: updatedFields.carnet_vencimiento || null,

@@ -4,6 +4,7 @@ import html2canvas from 'html2canvas';
 import download from 'downloadjs';
 import GuideCredentialPrint from './GuideCredentialPrint';
 import { QRCodeSVG, generateQrSvgDataUrl } from '../utils/qrCodeSvg';
+import { getLanguageFlagSrc } from '../utils/languageFlags';
 import './GuideCredential.css';
 
 const GuideCredential = ({ guia, onClose, isExample = false }) => {
@@ -71,6 +72,7 @@ const GuideCredential = ({ guia, onClose, isExample = false }) => {
   // Función para pre-cargar cualquier imagen como Base64
   const fetchToBase64 = async (url) => {
     if (!url) return null;
+    if (String(url).startsWith('data:')) return url;
     try {
       const fetchUrl = new URL(url, window.location.href);
       fetchUrl.searchParams.append('cb', new Date().getTime());
@@ -160,18 +162,7 @@ const GuideCredential = ({ guia, onClose, isExample = false }) => {
     }
   };
 
-  const getFlagUrl = (idioma) => {
-    const flags = {
-      'Español': 'https://flagcdn.com/w80/es.png',
-      'Inglés': 'https://flagcdn.com/w80/us.png',
-      'Portugués': 'https://flagcdn.com/w80/br.png',
-      'Alemán': 'https://flagcdn.com/w80/de.png',
-      'Francés': 'https://flagcdn.com/w80/fr.png',
-      'Italiano': 'https://flagcdn.com/w80/it.png',
-      'Chile': 'https://flagcdn.com/w80/cl.png'
-    };
-    return flags[idioma] || '';
-  };
+  const getFlagUrl = (idioma) => getLanguageFlagSrc(idioma);
 
   const getLevelInfo = (nivel) => {
     switch(nivel?.toLowerCase()) {
@@ -212,8 +203,8 @@ const GuideCredential = ({ guia, onClose, isExample = false }) => {
               <h1 className="v2-guide-name">
                 {guia.nombre}
               </h1>
-              <div className="v2-guide-age">{guia.edad} años</div>
-              <img src={getFlagUrl('Chile')} alt="Chile" className="v2-main-flag" crossOrigin="anonymous" />
+              {guia.edad && <div className="v2-guide-age">{guia.edad} años</div>}
+              <img src={getFlagUrl('Chile')} alt="Chile" className="v2-main-flag" />
             </div>
             
             <div className="v2-status-bar">
@@ -232,9 +223,13 @@ const GuideCredential = ({ guia, onClose, isExample = false }) => {
                 <img src="/icono-voz.webp" alt="Voz" crossOrigin="anonymous" />
               </div>
               <div className="v2-flags-row">
-                {normalizedIdiomas.length > 0 ? normalizedIdiomas.map((lang, idx) => (
-                  <img key={idx} src={getFlagUrl(lang)} alt={lang} className="v2-lang-flag" crossOrigin="anonymous" />
-                )) : <span className="v2-no-data">No especificado</span>}
+                {normalizedIdiomas.length > 0 ? normalizedIdiomas.map((lang, idx) => {
+                  const flagSrc = getFlagUrl(lang);
+                  if (!flagSrc) return null;
+                  return (
+                    <img key={idx} src={flagSrc} alt={lang} className="v2-lang-flag" />
+                  );
+                }) : <span className="v2-no-data">No especificado</span>}
               </div>
             </div>
           </div>
@@ -274,16 +269,22 @@ const GuideCredential = ({ guia, onClose, isExample = false }) => {
           </div>
 
           <div className="v2-right-pane">
-            <div className="v2-bio-container">
-              <p>{guia.biografia}</p>
-            </div>
+            {Boolean(guia.biografia && String(guia.biografia).trim()) && (
+              <div className="v2-bio-container">
+                <p>{guia.biografia}</p>
+              </div>
+            )}
 
             <div className="v2-formation-container">
               <h3>Formación Profesional</h3>
               <ul>
-                {normalizedFormacion?.map((item, idx) => (
-                  <li key={idx}>{item}</li>
-                )) || <li>Información en proceso</li>}
+                {normalizedFormacion && normalizedFormacion.length > 0 ? (
+                  normalizedFormacion.map((item, idx) => (
+                    <li key={idx}>{item}</li>
+                  ))
+                ) : (
+                  <li>Sin formación registrada</li>
+                )}
               </ul>
             </div>
           </div>
@@ -293,11 +294,15 @@ const GuideCredential = ({ guia, onClose, isExample = false }) => {
         <div className="credential-bottom-experience">
           <h3 className="v2-exp-title">Experiencia en Terreno</h3>
           <div className="v2-experience-grid">
-            {normalizedExperiencia?.map((item, idx) => (
-              <div key={idx} className="v2-exp-item">
-                <span className="v2-bullet">•</span> {item}
-              </div>
-            )) || <div className="v2-exp-item">Amplia experiencia en terreno</div>}
+            {normalizedExperiencia && normalizedExperiencia.length > 0 ? (
+              normalizedExperiencia.map((item, idx) => (
+                <div key={idx} className="v2-exp-item">
+                  <span className="v2-bullet">•</span> {item}
+                </div>
+              ))
+            ) : (
+              <div className="v2-exp-item">Sin experiencia registrada</div>
+            )}
           </div>
         </div>
 

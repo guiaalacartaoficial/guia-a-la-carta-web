@@ -59,9 +59,11 @@ const GuideCredentialPrint = ({ guia, images, levelInfo, innerRef }) => {
             <h1 style={{ fontFamily: '"Outfit", sans-serif', fontSize: '2.8rem', fontWeight: 800, margin: 0, color: '#ffffff', lineHeight: 1.1 }}>
               {guia.nombre}
             </h1>
-            <div style={{ fontSize: '1.6rem', color: 'rgba(255,255,255,0.9)', fontWeight: 500 }}>
-              {guia.edad} años
-            </div>
+            {guia.edad && (
+              <div style={{ fontSize: '1.6rem', color: 'rgba(255,255,255,0.9)', fontWeight: 500 }}>
+                {guia.edad} años
+              </div>
+            )}
             {images.flagChile && (
               <img src={images.flagChile} style={{ height: '32px', width: '48px', borderRadius: '4px', objectFit: 'cover' }} alt="Chile" />
             )}
@@ -130,9 +132,11 @@ const GuideCredentialPrint = ({ guia, images, levelInfo, innerRef }) => {
 
         {/* Right Pane (Bio + Formación) */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '30px' }}>
-          <div style={{ background: 'rgba(255,255,255,0.03)', padding: '30px', borderRadius: '40px', fontSize: '1.15rem', lineHeight: 1.6, color: 'rgba(255,255,255,0.95)' }}>
-            <p style={{ margin: 0, color: '#ffffff' }}>{guia.biografia}</p>
-          </div>
+          {Boolean(guia.biografia && String(guia.biografia).trim()) && (
+            <div style={{ background: 'rgba(255,255,255,0.03)', padding: '30px', borderRadius: '40px', fontSize: '1.15rem', lineHeight: 1.6, color: 'rgba(255,255,255,0.95)' }}>
+              <p style={{ margin: 0, color: '#ffffff' }}>{guia.biografia}</p>
+            </div>
+          )}
           
           <div style={{ background: 'rgba(0,0,0,0.2)', padding: '40px', borderRadius: '40px', flexGrow: 1 }}>
             <h3 style={{ fontFamily: '"Outfit", sans-serif', fontSize: '2.2rem', marginBottom: '25px', marginTop: 0, color: '#ffffff' }}>Formación Profesional</h3>
