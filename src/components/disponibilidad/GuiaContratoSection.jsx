@@ -162,13 +162,25 @@ const GuiaContratoSection = ({
     const tableName = isStudent ? 'postulaciones_estudiantes' : 'postulaciones_guias';
     (async () => {
       try {
-        const { data } = await supabase
+        const contractFullCols =
+          'contrato_pdf_url, contrato_pdf_nombre, contrato_pdf_subido_at, contrato_firmado_at, contrato_firmante_nombre, contrato_firmante_rut, contrato_firmante_cargo, contrato_firma_data_url';
+        const contractAnonCols =
+          'contrato_pdf_nombre, contrato_pdf_subido_at, contrato_firmado_at, contrato_firmante_nombre, contrato_firmante_rut, contrato_firmante_cargo';
+
+        let { data, error: contractErr } = await supabase
           .from(tableName)
-          .select(
-            'contrato_pdf_url, contrato_pdf_nombre, contrato_pdf_subido_at, contrato_firmado_at, contrato_firmante_nombre, contrato_firmante_rut, contrato_firmante_cargo, contrato_firma_data_url'
-          )
+          .select(contractFullCols)
           .eq('id', guideData.original_id)
           .maybeSingle();
+
+        if (contractErr) {
+          const fallbackRes = await supabase
+            .from(tableName)
+            .select(contractAnonCols)
+            .eq('id', guideData.original_id)
+            .maybeSingle();
+          data = fallbackRes.data;
+        }
 
         let resolvedData = data ? { ...data } : {};
 

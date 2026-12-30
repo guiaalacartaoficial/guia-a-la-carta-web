@@ -8,7 +8,6 @@ import {
   clearUnifiedSession,
 } from '../services/authService';
 import {
-  PUBLIC_GUIDE_COLUMNS,
   PUBLIC_GUIDE_FALLBACK_COLUMNS,
   PUBLIC_STUDENT_FALLBACK_COLUMNS,
   formatProtectedGuideName,
@@ -285,10 +284,14 @@ const Disponibilidad = () => {
         )
       : [{ idioma: 'Español', nivel: 'Nativo', pitch_url: '', pitch_tipo: 'audio', pitch_nombre: '' }];
 
+    const apellidosTokens = String(working.apellidos || '').trim().split(/\s+/).filter(Boolean);
+    const derivedPaterno = working.apellido_paterno || apellidosTokens[0] || '';
+    const derivedMaterno = working.apellido_materno || apellidosTokens.slice(1).join(' ') || '';
+
     setProfileForm({
       nombres: working.nombres || '',
-      apellido_paterno: working.apellido_paterno || '',
-      apellido_materno: working.apellido_materno || '',
+      apellido_paterno: derivedPaterno,
+      apellido_materno: derivedMaterno,
       rut: working.rut || '',
       edad: working.edad || '',
       telefono: working.telefono || '',
@@ -297,7 +300,7 @@ const Disponibilidad = () => {
       tipo_cuenta: working.tipo_cuenta || 'Cuenta Corriente',
       numero_cuenta: working.numero_cuenta || '',
       titular_rut: working.titular_rut || working.rut || '',
-      titular_nombre: working.titular_nombre || `${working.nombres || ''} ${working.apellido_paterno || ''}`.trim(),
+      titular_nombre: working.titular_nombre || `${working.nombres || ''} ${derivedPaterno}`.trim(),
       email_pagos: working.email_pagos || working.email || '',
       institucion: working.institucion || '',
       titular_profesional: working.titular_profesional || '',
@@ -335,33 +338,26 @@ const Disponibilidad = () => {
         : 'guia';
     const table = tipo === 'estudiante' ? 'postulaciones_estudiantes' : 'postulaciones_guias';
 
-    // Helper seguro para rol anon (excluye password y hace fallback a PUBLIC_GUIDE_COLUMNS si hay columnas restringidas)
+    // Helper seguro para rol anon (solo columnas reales permitidas para anon)
     const fetchFreshGuideProfile = async () => {
       if (String(sessionGuia.id || '').startsWith('demo-')) return null;
-      const nonPasswordCols = `${PUBLIC_GUIDE_COLUMNS}, cambios_pendientes, estado_edicion, observacion_admin, requiere_cambio_clave, terminos_aceptados_at`;
       const fallbackCols =
         tipo === 'estudiante' ? PUBLIC_STUDENT_FALLBACK_COLUMNS : PUBLIC_GUIDE_FALLBACK_COLUMNS;
+      const extendedAnonCols = `${fallbackCols}, email, nacionalidad, cambios_pendientes, estado_edicion, observacion_admin, requiere_cambio_clave, terminos_aceptados_at, titular_nombre, sernatur_vencimiento, primeros_auxilios_vencimiento, carnet_vencimiento, licencia_conducir_vencimiento, contrato_firmado_at, contrato_firmante_nombre, contrato_firmante_rut, contrato_firmante_cargo, contrato_pdf_nombre, contrato_pdf_subido_at`;
 
       const { data: row1, error: err1 } = await supabase
         .from(table)
-        .select(nonPasswordCols)
+        .select(extendedAnonCols)
         .eq('id', sessionGuia.id)
         .maybeSingle();
       if (!err1 && row1) return row1;
 
-      const { data: row2, error: err2 } = await supabase
-        .from(table)
-        .select(PUBLIC_GUIDE_COLUMNS)
-        .eq('id', sessionGuia.id)
-        .maybeSingle();
-      if (!err2 && row2) return row2;
-
-      const { data: row3 } = await supabase
+      const { data: row2 } = await supabase
         .from(table)
         .select(fallbackCols)
         .eq('id', sessionGuia.id)
         .maybeSingle();
-      return row3 || null;
+      return row2 || null;
     };
 
     // Refrescar el registro desde Supabase para traer cambios_pendientes, observacion_admin, etc.
@@ -1039,8 +1035,15 @@ const Disponibilidad = () => {
       ? `${String(profileForm.apellido_paterno).trim().charAt(0).toUpperCase()}.`
       : '';
 
+    const combinedApellidos =
+      [profileForm.apellido_paterno, profileForm.apellido_materno]
+        .map((s) => String(s || '').trim())
+        .filter(Boolean)
+        .join(' ') || String(guideData?.apellidos || '').trim();
+
     return {
       nombres: profileForm.nombres.trim(),
+      apellidos: combinedApellidos,
       apellido_paterno: profileForm.apellido_paterno.trim(),
       apellido_materno: profileForm.apellido_materno.trim(),
       rut: profileForm.rut.trim(),
@@ -1170,7 +1173,7 @@ const Disponibilidad = () => {
         estado: result.record.estado,
       });
 
-      if (result.mode === 'staged_on_approved') {
+      if (result.mode === 'staged_for_approval' || result.mode === 'staged_on_approved') {
         addToast(
           '¡Cambios enviados a revisión! Tu perfil público actual sigue visible en Nuestros Guías sin modificaciones hasta que el Administrador apruebe la nueva versión.',
           'success'

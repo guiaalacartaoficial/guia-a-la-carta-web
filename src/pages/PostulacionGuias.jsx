@@ -39,6 +39,9 @@ const REGIONES_CHILE = [
   'Magallanes',
 ];
 
+const SAFE_GUIDE_RETURN_COLUMNS = 'id, email, nombres, apellidos, codigo, estado, nivel, url_foto';
+const SAFE_GUIDE_MIN_RETURN_COLUMNS = 'id, email, nombres, apellidos, codigo, estado';
+
 const PostulacionGuias = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
@@ -122,19 +125,25 @@ const PostulacionGuias = () => {
         tipos_guia: [],
         codigo: autoCode,
         estado: 'borrador',
+        requiere_cambio_clave: false,
+        terminos_aceptados_at: new Date().toISOString(),
       };
 
       let { data: createdRows, error } = await supabase
         .from('postulaciones_guias')
         .insert([insertPayload])
-        .select('*');
+        .select(SAFE_GUIDE_RETURN_COLUMNS);
 
-      if (error) {
-        // Respaldo si estado 'borrador' tuviera restricción, usar 'pendiente'
+      if (error && error.code !== '23505') {
+        const {
+          requiere_cambio_clave: _reqCambio,
+          terminos_aceptados_at: _termAt,
+          ...basePayload
+        } = insertPayload;
         const retry = await supabase
           .from('postulaciones_guias')
-          .insert([{ ...insertPayload, estado: 'borrador' }])
-          .select('*');
+          .insert([{ ...basePayload, estado: 'pendiente' }])
+          .select(SAFE_GUIDE_MIN_RETURN_COLUMNS);
         createdRows = retry.data;
         error = retry.error;
       }
@@ -156,8 +165,13 @@ const PostulacionGuias = () => {
         nombre: `${createdGuia.nombres || ''} ${createdGuia.apellidos || ''}`.trim(),
         codigo: `PRO:${String(createdGuia.id).substring(0, 5).toUpperCase()}`,
         codigo_publico: createdGuia.codigo || autoCode,
-        nivel: 'Full',
-        url_foto: '',
+        telefono: formData.telefono.trim(),
+        edad: formData.edad ? parseInt(formData.edad, 10) : '',
+        nacionalidad: formData.nacionalidad.trim() || 'Chilena',
+        ciudad_residencia: formData.ciudad_residencia,
+        ciudad_trabajo: formData.ciudad_trabajo || formData.ciudad_residencia,
+        nivel: createdGuia.nivel || 'Full',
+        url_foto: createdGuia.url_foto || '',
         estado: createdGuia.estado || 'borrador',
         requiere_cambio_clave: false,
       });

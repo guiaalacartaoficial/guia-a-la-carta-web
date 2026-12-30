@@ -42,28 +42,42 @@ const EmpresaContratoSection = ({
     }
 
     let cancelled = false;
-    supabase
-      .from('empresas')
-      .select(
-        'contrato_pdf_url, contrato_pdf_nombre, contrato_pdf_subido_at, contrato_firmado_at, contrato_firmante_nombre, contrato_firmante_rut, contrato_firmante_cargo, contrato_firma_data_url'
-      )
-      .eq('id', empresaUser.id)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (!cancelled && data) {
-          setEmpresaUser((prev) => {
-            if (
-              prev?.contrato_pdf_url === data.contrato_pdf_url &&
-              prev?.contrato_firmado_at === data.contrato_firmado_at
-            ) {
-              return prev;
-            }
-            const merged = { ...prev, ...data };
-            saveUnifiedSession({ role: 'empresa', user: merged });
-            return merged;
-          });
-        }
-      });
+    const contractFullCols =
+      'contrato_pdf_url, contrato_pdf_nombre, contrato_pdf_subido_at, contrato_firmado_at, contrato_firmante_nombre, contrato_firmante_rut, contrato_firmante_cargo, contrato_firma_data_url';
+    const contractAnonCols =
+      'contrato_pdf_nombre, contrato_pdf_subido_at, contrato_firmado_at, contrato_firmante_nombre, contrato_firmante_rut, contrato_firmante_cargo';
+
+    (async () => {
+      let { data, error: contractErr } = await supabase
+        .from('empresas')
+        .select(contractFullCols)
+        .eq('id', empresaUser.id)
+        .maybeSingle();
+
+      if (contractErr) {
+        const fallbackRes = await supabase
+          .from('empresas')
+          .select(contractAnonCols)
+          .eq('id', empresaUser.id)
+          .maybeSingle();
+        data = fallbackRes.data;
+      }
+
+      if (!cancelled && data) {
+        setEmpresaUser((prev) => {
+          if (
+            prev?.contrato_pdf_url === data.contrato_pdf_url &&
+            prev?.contrato_firmado_at === data.contrato_firmado_at &&
+            prev?.contrato_pdf_nombre === data.contrato_pdf_nombre
+          ) {
+            return prev;
+          }
+          const merged = { ...prev, ...data };
+          saveUnifiedSession({ ...merged, role: 'empresa' });
+          return merged;
+        });
+      }
+    })();
     return () => {
       cancelled = true;
     };

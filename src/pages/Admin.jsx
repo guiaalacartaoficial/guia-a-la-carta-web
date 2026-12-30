@@ -769,6 +769,12 @@ const AdminDashboard = () => {
     setLoading(true);
     try {
       const hoy = new Date().toISOString().slice(0, 10); // formato YYYY-MM-DD
+      const colsGuiasFull =
+        'id, created_at, nombres, apellidos, email, telefono, nacionalidad, edad, ciudad_residencia, ciudad_trabajo, localidades_extra, idiomas, biografia, educacion, rutas_experiencia, habilitado_sii, url_cv, url_foto, url_sernatur, url_primeros_auxilios, estado, codigo, nivel, fecha_caducidad, nombre_visual, apellido_visual, url_otras_certificaciones, tipos_guia, tipos_guia_otros, requiere_cambio_clave, terminos_aceptados_at, titular_profesional, portada_url, galeria_fotos, equipamiento, modalidades, audio_presentacion_url, fecha_vencimiento_sernatur, fecha_vencimiento_wfr, cambios_pendientes, estado_edicion, observacion_admin, rut, datos_bancarios, migrado_v2, migrado_at, contrato_pdf_url, contrato_pdf_nombre, contrato_pdf_subido_at, contrato_firmado_at, contrato_firmante_nombre, contrato_firmante_rut, contrato_firmante_cargo, contrato_firma_data_url, url_carnet, url_carnet_reverso, carnet_vencimiento, url_licencia_conducir, url_licencia_conducir_reverso, licencia_conducir_vencimiento, sernatur_vencimiento, primeros_auxilios_vencimiento, banco, tipo_cuenta, numero_cuenta, titular_rut, titular_nombre, email_pagos';
+      const colsEstsFull =
+        'id, created_at, nombres, apellidos, email, telefono, nacionalidad, edad, ciudad_residencia, biografia, educacion, experiencia_terreno, habilitado_sii, idiomas, url_cv, url_foto, estado, codigo, fecha_caducidad, url_certificaciones, nombre_visual, apellido_visual, requiere_cambio_clave, localidades, terminos_aceptados_at, titular_profesional, portada_url, ciudad_trabajo, tipos_guia, galeria_fotos, equipamiento, modalidades, cambios_pendientes, estado_edicion, observacion_admin, rut, carrera, seguro_escolar_vigente, migrado_v2, migrado_at, contrato_pdf_url, contrato_pdf_nombre, contrato_pdf_subido_at, contrato_firmado_at, contrato_firmante_nombre, contrato_firmante_rut, contrato_firmante_cargo, contrato_firma_data_url, url_carnet, url_carnet_reverso, carnet_vencimiento, url_licencia_conducir, url_licencia_conducir_reverso, licencia_conducir_vencimiento, sernatur_vencimiento, primeros_auxilios_vencimiento, banco, tipo_cuenta, numero_cuenta, titular_rut, titular_nombre, email_pagos';
+      const colsEmpFull =
+        'id, created_at, nombre_empresa, email, contacto_nombre, telefono, estado, requiere_cambio_clave, rut_empresa, razon_social, giro_comercial, giro_empresa, direccion_tributaria, direccion_facturacion, email_facturacion, telefono_operaciones, contacto_operaciones, tipo_operador, region, ciudad, sitio_web, descripcion, terminos_aceptados_at, acuerdo_semanal_aceptado_at, logo_url, portada_url, especialidades, guias_favoritos, plantillas_tours, cambios_pendientes, estado_edicion, observacion_admin, migrado_v2, migrado_at, contrato_pdf_url, contrato_pdf_nombre, contrato_pdf_subido_at, contrato_firmado_at, contrato_firmante_nombre, contrato_firmante_rut, contrato_firmante_cargo, contrato_firma_data_url';
       const colsGuiasOnly =
         'id, nombres, apellidos, nombre_visual, apellido_visual, edad, telefono, email, ciudad_residencia, biografia, educacion, rutas_experiencia, url_foto, url_cv, url_sernatur, url_primeros_auxilios, url_otras_certificaciones, nivel, estado, created_at, idiomas, codigo, nacionalidad, ciudad_trabajo, localidades_extra, habilitado_sii';
       const colsEstsOnly =
@@ -800,11 +806,11 @@ const AdminDashboard = () => {
           .order('created_at', { ascending: false })
           .then(({ data }) => data || []),
 
-        // 2. Postulaciones Guías (con fallback sin password)
+        // 2. Postulaciones Guías (todas las columnas excepto password)
         (async () => {
           const { data: guiasDataFull, error: guiasErr } = await supabase
             .from('postulaciones_guias')
-            .select('*')
+            .select(colsGuiasFull)
             .order('created_at', { ascending: false });
           if (!guiasErr) return guiasDataFull || [];
           const { data: guiasLegacy } = await supabase
@@ -814,11 +820,11 @@ const AdminDashboard = () => {
           return guiasLegacy || [];
         })(),
 
-        // 3. Postulaciones Estudiantes (con fallback sin password)
+        // 3. Postulaciones Estudiantes (todas las columnas excepto password)
         (async () => {
           const { data: estDataFull, error: estErr } = await supabase
             .from('postulaciones_estudiantes')
-            .select('*')
+            .select(colsEstsFull)
             .order('created_at', { ascending: false });
           if (!estErr) return estDataFull || [];
           const { data: estLegacy } = await supabase
@@ -849,11 +855,11 @@ const AdminDashboard = () => {
           .order('created_at', { ascending: false })
           .then(({ data }) => data || []),
 
-        // 7. Empresas (con fallback sin password)
+        // 7. Empresas (todas las columnas excepto password)
         (async () => {
           const { data: empDataFull, error: empErr } = await supabase
             .from('empresas')
-            .select('*')
+            .select(colsEmpFull)
             .order('nombre_empresa', { ascending: true });
           if (!empErr) return empDataFull || [];
           const { data: empLegacy } = await supabase
@@ -3408,8 +3414,8 @@ const AdminDashboard = () => {
       const executeEmpresaWriteWithFallback = async (mode, payloadObj, targetId = null) => {
         const runQuery = async (body) =>
           mode === 'insert'
-            ? await supabase.from('empresas').insert([body]).select('*').single()
-            : await supabase.from('empresas').update(body).eq('id', targetId).select('*').single();
+            ? await supabase.from('empresas').insert([body]).select('id, nombre_empresa, email, estado').single()
+            : await supabase.from('empresas').update(body).eq('id', targetId).select('id, nombre_empresa, email, estado').single();
 
         let res = await runQuery(payloadObj);
         if (!res.error) return res;

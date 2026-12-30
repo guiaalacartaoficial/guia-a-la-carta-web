@@ -14,7 +14,7 @@ const STORE_SERVICES_STORAGE_KEY = 'gac_store_services_v3';
  * contrato_firmado_rut, telefono, whatsapp, email, cambios_pendientes, pin_acceso.
  */
 export const PUBLIC_GUIDE_COLUMNS =
-  'id, codigo, nombre, nombres, apellidos, edad, ciudad_residencia, region, ubicacion, idiomas, url_foto, foto_url, portada_url, galeria_fotos, biografia, resumen_profesional, tipos_guia, titular_profesional, url_sernatur, url_primeros_auxilios, url_otras_certificaciones, registro_sernatur, curso_wfr, nivel, experiencia, anos_experiencia, formacion, institucion, carrera, semestre, rutas_destacadas, equipamiento, modalidades_servicio, regiones_operacion, rating, reviews_count, estado, created_at';
+  'id, codigo, nombres, apellidos, nombre_visual, apellido_visual, edad, ciudad_residencia, ciudad_trabajo, localidades_extra, idiomas, url_foto, portada_url, galeria_fotos, biografia, educacion, rutas_experiencia, tipos_guia, tipos_guia_otros, titular_profesional, url_sernatur, url_primeros_auxilios, url_otras_certificaciones, nivel, equipamiento, modalidades, habilitado_sii, estado, created_at';
 
 export const PUBLIC_GUIDE_FALLBACK_COLUMNS =
   'id, codigo, nombres, apellidos, nombre_visual, apellido_visual, edad, ciudad_residencia, ciudad_trabajo, localidades_extra, idiomas, url_foto, portada_url, galeria_fotos, biografia, educacion, rutas_experiencia, tipos_guia, tipos_guia_otros, titular_profesional, url_sernatur, url_primeros_auxilios, url_otras_certificaciones, nivel, equipamiento, modalidades, habilitado_sii, estado, created_at';
@@ -358,8 +358,15 @@ export async function saveGuideOrStudentProfile({
   const nextStatus = submitForApproval ? 'pendiente' : (currentRecord.estado || 'borrador');
 
   const coreDbFields = {
-    nombres: updatedFields.nombres,
-    apellidos: updatedFields.apellidos,
+    nombres: updatedFields.nombres || currentRecord.nombres || '',
+    apellidos:
+      updatedFields.apellidos ||
+      [updatedFields.apellido_paterno, updatedFields.apellido_materno]
+        .filter(Boolean)
+        .join(' ')
+        .trim() ||
+      currentRecord.apellidos ||
+      '',
     nombre_visual: updatedFields.nombre_visual || null,
     apellido_visual: updatedFields.apellido_visual || null,
     telefono: updatedFields.telefono,

@@ -38,6 +38,9 @@ const REGIONES_CHILE = [
   'Magallanes',
 ];
 
+const SAFE_STUDENT_RETURN_COLUMNS = 'id, email, nombres, apellidos, codigo, estado, url_foto';
+const SAFE_STUDENT_MIN_RETURN_COLUMNS = 'id, email, nombres, apellidos, codigo, estado';
+
 const PostulacionEstudiantes = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
@@ -119,12 +122,28 @@ const PostulacionEstudiantes = () => {
         idiomas: [{ idioma: 'Español', nivel: 'Nativo' }],
         codigo: autoCode,
         estado: 'borrador',
+        requiere_cambio_clave: false,
+        terminos_aceptados_at: new Date().toISOString(),
       };
 
       let { data: createdRows, error } = await supabase
         .from('postulaciones_estudiantes')
         .insert([insertPayload])
-        .select('*');
+        .select(SAFE_STUDENT_RETURN_COLUMNS);
+
+      if (error && error.code !== '23505') {
+        const {
+          requiere_cambio_clave: _reqCambio,
+          terminos_aceptados_at: _termAt,
+          ...basePayload
+        } = insertPayload;
+        const retry = await supabase
+          .from('postulaciones_estudiantes')
+          .insert([{ ...basePayload, estado: 'pendiente' }])
+          .select(SAFE_STUDENT_MIN_RETURN_COLUMNS);
+        createdRows = retry.data;
+        error = retry.error;
+      }
 
       if (error || !createdRows || createdRows.length === 0) {
         throw new Error(error?.message || 'No se pudo crear tu cuenta de estudiante.');
@@ -142,8 +161,13 @@ const PostulacionEstudiantes = () => {
         nombre: `${createdEst.nombres || ''} ${createdEst.apellidos || ''}`.trim(),
         codigo: `EST:${String(createdEst.id).substring(0, 5).toUpperCase()}`,
         codigo_publico: createdEst.codigo || autoCode,
+        telefono: formData.telefono.trim(),
+        edad: formData.edad ? parseInt(formData.edad, 10) : '',
+        nacionalidad: formData.nacionalidad.trim() || 'Chilena',
+        ciudad_residencia: formData.ciudad_residencia,
+        educacion: formData.educacion.trim(),
         nivel: 'Junior',
-        url_foto: '',
+        url_foto: createdEst.url_foto || '',
         estado: createdEst.estado || 'borrador',
         requiere_cambio_clave: false,
       });
