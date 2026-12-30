@@ -1,5 +1,5 @@
-const CACHE_NAME = 'guia-a-la-carta-v4';
-const CORE_ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/logo.webp'];
+const CACHE_NAME = 'guia-a-la-carta-v5';
+const CORE_ASSETS = ['/manifest.webmanifest', '/logo.webp'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -21,11 +21,12 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
-  // En desarrollo local o llamadas a APIs externas, ir directo a la red
+  // En desarrollo local, assets con hash de Vite o llamadas a APIs externas, ir directo a la red
   if (
     url.hostname === 'localhost' ||
     url.hostname === '127.0.0.1' ||
     url.pathname.startsWith('/api') ||
+    url.pathname.startsWith('/assets/') ||
     url.hostname.includes('supabase.co') ||
     url.hostname.includes('emailjs')
   ) {

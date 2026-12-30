@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/((?!api/).*)",
+      "source": "/((?!api/|assets/).*)",
       "destination": "/index.html"
     }
   ],
@@ -25,7 +25,7 @@
       ]
     },
     {
-      "source": "/(sw\\.js|manifest\\.webmanifest|robots\\.txt|sitemap\\.xml)",
+      "source": "/(index\\.html|sw\\.js|manifest\\.webmanifest|robots\\.txt|sitemap\\.xml)",
       "headers": [
         {
           "key": "Cache-Control",
