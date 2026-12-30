@@ -270,7 +270,7 @@ const GuiaContratoSection = ({
             marginBottom: '1.25rem',
           }}
         >
-          <div style={{ flex: 1, minWidth: '260px' }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
               <span
                 style={{
@@ -383,7 +383,7 @@ const GuiaContratoSection = ({
               title="Contrato de Mutuo Acuerdo PDF"
               style={{
                 width: '100%',
-                height: '500px',
+                height: 'min(500px, 65dvh)',
                 border: '1px solid #cbd5e1',
                 borderRadius: '12px',
                 background: '#f8fafc',
@@ -426,8 +426,8 @@ const GuiaContratoSection = ({
             </div>
           ) : (
             <div
+              className="disp-card-pad"
               style={{
-                padding: '2rem',
                 borderRadius: '12px',
                 background: '#f8fafc',
                 border: '1px dashed #cbd5e1',

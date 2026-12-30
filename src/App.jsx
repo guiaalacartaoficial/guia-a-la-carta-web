@@ -56,9 +56,9 @@ function App() {
     <Router>
       <AnalyticsTracker />
       <ScrollToTop />
-      <div className="app-container" style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+      <div className="app-container">
         <Navbar />
-        <main style={{ flex: 1 }}>
+        <main className="app-main">
           <ErrorBoundary>
             <Suspense fallback={<PageLoader />}>
             <Routes>

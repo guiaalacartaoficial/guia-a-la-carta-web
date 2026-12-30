@@ -119,7 +119,7 @@ const FeedbackPublico = () => {
   };
 
   return (
-    <div className="feedback-page" style={{ background: '#f8fafc', minHeight: '85vh', padding: 'calc(var(--nav-height, 74px) + 2rem) 1rem 4rem' }}>
+    <div className="feedback-page">
       <div className="container" style={{ maxWidth: '680px', margin: '0 auto' }}>
         <Link
           to="/"
@@ -137,15 +137,7 @@ const FeedbackPublico = () => {
           <ArrowLeft size={16} /> Volver al Inicio
         </Link>
 
-        <div
-          style={{
-            background: '#fff',
-            borderRadius: '20px',
-            padding: '2.5rem',
-            boxShadow: '0 8px 30px rgba(0, 0, 0, 0.05)',
-            border: '1px solid #e2e8f0',
-          }}
-        >
+        <div className="feedback-card">
           {success ? (
             <div className="text-center" style={{ padding: '2rem 1rem' }}>
               <div

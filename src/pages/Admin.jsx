@@ -63,8 +63,10 @@ import {
   getSolicitudes,
   syncSolicitudesFromSupabase,
   processSlaEscalations,
+  adminCreateCompanySolicitud,
   adminAssignGuide,
   adminCancelSolicitud,
+  getEstadoVisible,
   getCompaniesBillingSummary,
   registerStatementPayment,
   addManualWeeklyServiceCharge,
@@ -77,6 +79,7 @@ import {
   formatFechaLarga,
   ESTADO_LABEL,
 } from '../services/marketplaceService';
+import AdminEmpresaSolicitudModal from '../components/admin/AdminEmpresaSolicitudModal';
 import { getMigrationMetrics, formatRut, cleanRut } from '../services/migrationService';
 import { getPlatformReviews } from '../services/reviewService';
 import { clearUnifiedSession } from '../services/authService';
@@ -315,6 +318,7 @@ const AdminDashboard = () => {
   const [expandedWeeklyCompanyId, setExpandedWeeklyCompanyId] = useState(null);
   const [newWeeklyChargeModal, setNewWeeklyChargeModal] = useState(null);
   const [assignGuideModal, setAssignGuideModal] = useState(null);
+  const [adminCompanySolicitudModal, setAdminCompanySolicitudModal] = useState(null);
   const [fakeTodayInput, setFakeTodayInput] = useState(getFakeToday() || '');
   const [filtroSoloPendientesMigracion, setFiltroSoloPendientesMigracion] = useState(false);
 
@@ -2553,25 +2557,163 @@ const AdminDashboard = () => {
       addToast('Selecciona un guía para asignar.', 'error');
       return;
     }
+    setLoading(true);
     try {
-      const selectedGuia = postulacionesGuias.find(g => g.id === assignGuideModal.guiaId) ||
-                           postulacionesEstudiantes.find(e => e.id === assignGuideModal.guiaId);
+      const gPro = postulacionesGuias.find((g) => String(g.id) === String(assignGuideModal.guiaId));
+      const gEst = !gPro
+        ? postulacionesEstudiantes.find((e) => String(e.id) === String(assignGuideModal.guiaId))
+        : null;
+      const selectedGuia = gPro || gEst;
       if (!selectedGuia) {
         addToast('No se encontró el guía seleccionado.', 'error');
         return;
       }
-      await adminAssignGuide(assignGuideModal.solId, {
+      const tipoGuia = gEst ? 'estudiante' : 'guia';
+      const codigoGuia =
+        selectedGuia.codigo ||
+        `${gEst ? 'EST' : 'PRO'}:${String(selectedGuia.id).substring(0, 5).toUpperCase()}`;
+      const nombrePublico =
+        `${selectedGuia.nombre_visual || selectedGuia.nombres || ''} ${selectedGuia.apellido_visual || selectedGuia.apellidos || ''}`.trim() ||
+        selectedGuia.email;
+
+      const updatedSol = await adminAssignGuide(assignGuideModal.solId, {
         id: selectedGuia.id,
-        nombre_publico: `${selectedGuia.nombre_visual || selectedGuia.nombres} ${selectedGuia.apellido_visual || ''}`.trim(),
-        codigo: selectedGuia.codigo || 'PRO:ASIG',
-        nivel: selectedGuia.nivel || 'senior'
+        nombre_publico: nombrePublico,
+        codigo: codigoGuia,
+        nivel: gEst ? 'junior' : selectedGuia.nivel || 'full',
       });
+
+      // Sincronizar bloqueo en disponibilidad_guias si la solicitud está confirmada y asociada a una empresa registrada
+      if (updatedSol?.estado === 'confirmada' && updatedSol?.empresa_id && Array.isArray(updatedSol.fechas)) {
+        const perDay = Math.round(
+          Number(updatedSol.precio?.total || 0) / Math.max(1, updatedSol.fechas.length)
+        );
+        for (const fecha of updatedSol.fechas) {
+          try {
+            await supabase.from('disponibilidad_guias').upsert(
+              {
+                guia_id: selectedGuia.id,
+                tipo_guia: tipoGuia,
+                fecha,
+                estado: 'disponible',
+                estado_bloqueo: 'bloqueado',
+                bloqueado_por: updatedSol.empresa_id,
+                nombre_servicio: updatedSol.servicio_titulo || 'Servicio B2B',
+                admin_notificado: true,
+                estado_servicio: 'pendiente',
+                nota_interna_admin: `Asignado desde Admin · Solicitud ${updatedSol.id}`,
+                tarifa_servicio: perDay,
+              },
+              { onConflict: 'guia_id, fecha' }
+            );
+          } catch (dispErr) {
+            console.warn('No se pudo bloquear fecha en disponibilidad_guias:', fecha, dispErr);
+          }
+        }
+      }
+
       refreshM6Admin();
       setAssignGuideModal(null);
-      addToast('Guía asignado exitosamente a la solicitud.', 'success');
+      addToast(`Guía ${nombrePublico} (${codigoGuia}) asignado exitosamente a la solicitud.`, 'success');
+      fetchData();
     } catch (e) {
       console.error(e);
       addToast('Error al asignar el guía.', 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAdminCreateCompanySolicitud = async ({
+    empresa,
+    guide,
+    modoAsignacion,
+    bloquearAgenda,
+    crearChatOperativo,
+    data,
+  }) => {
+    if (!empresa?.id) {
+      addToast('Selecciona una empresa registrada.', 'error');
+      return;
+    }
+    setLoading(true);
+    try {
+      const sol = await adminCreateCompanySolicitud(data, {
+        empresa,
+        guide: guide
+          ? {
+              id: guide.id,
+              nombre_publico: guide.nombrePublico,
+              codigo: guide.codigo,
+              nivel: guide.nivel,
+            }
+          : null,
+        modoAsignacion,
+        actor: 'Administración',
+      });
+
+      // Bloquear fechas en disponibilidad_guias cuando se confirma y asigna guía manualmente
+      if (bloquearAgenda && guide?.id && Array.isArray(sol.fechas) && sol.fechas.length > 0) {
+        const perDay = Math.round(Number(sol.precio?.total || 0) / Math.max(1, sol.fechas.length));
+        for (const fecha of sol.fechas) {
+          try {
+            await supabase.from('disponibilidad_guias').upsert(
+              {
+                guia_id: guide.id,
+                tipo_guia: guide.tipoGuia || (guide.isStudent ? 'estudiante' : 'guia'),
+                fecha,
+                estado: 'disponible',
+                estado_bloqueo: 'bloqueado',
+                bloqueado_por: empresa.id,
+                nombre_servicio: sol.servicio_titulo || 'Servicio B2B',
+                admin_notificado: true,
+                estado_servicio: 'pendiente',
+                nota_interna_admin: `Agendado desde Admin · Solicitud ${sol.id}`,
+                tarifa_servicio: perDay,
+              },
+              { onConflict: 'guia_id, fecha' }
+            );
+          } catch (dispErr) {
+            console.warn('No se pudo bloquear fecha en disponibilidad_guias:', fecha, dispErr);
+          }
+        }
+      }
+
+      // Crear/vincular sala de chat operativo Empresa <-> Guía si corresponde
+      if (crearChatOperativo && guide?.id) {
+        try {
+          await ensureOperationChat({
+            empresaId: empresa.id,
+            empresaNombre: empresa.nombre_empresa,
+            guiaId: guide.id,
+            guiaNombre: guide.nombreCompleto || guide.nombrePublico,
+            tipoGuia: guide.tipoGuia || (guide.isStudent ? 'estudiante' : 'guia'),
+            nombreServicio: sol.servicio_titulo || 'Servicio B2B',
+            fechaServicio: sol.fechas?.[0] || data.fecha_inicio,
+          });
+        } catch (chatErr) {
+          console.warn('No se pudo crear chat operativo:', chatErr);
+        }
+      }
+
+      refreshM6Admin();
+      setAdminCompanySolicitudModal(null);
+      setExpandedId(empresa.id);
+
+      const resumenAccion =
+        modoAsignacion === 'manual_confirmada' && guide
+          ? `Solicitud ${sol.id} creada y confirmada con ${guide.nombrePublico} (${guide.codigo}).`
+          : modoAsignacion === 'solicitar_guia' && guide
+            ? `Solicitud ${sol.id} creada y enviada a ${guide.nombrePublico} para confirmación.`
+            : `Solicitud ${sol.id} creada para ${empresa.nombre_empresa} (pendiente de asignación de guía).`;
+
+      addToast(`✅ ${resumenAccion}`, 'success');
+      fetchData();
+    } catch (err) {
+      console.error('Error creando solicitud B2B desde Admin:', err);
+      addToast('No se pudo crear la solicitud: ' + (err.message || ''), 'error');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -8993,7 +9135,10 @@ const AdminDashboard = () => {
                 const ops = empresaUsuarios.filter((u) => u.empresa_id === emp.id);
                 const activeOps = ops.filter((u) => u.activo !== false);
                 const bookedDays = disponibilidad.filter((d) => d.bloqueado_por === emp.id);
-                return { emp, comp, empCon, ops, activeOps, bookedDays };
+                const companySolicitudes = solicitudesMarketplaceAdmin
+                  .filter((s) => String(s.empresa_id) === String(emp.id))
+                  .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+                return { emp, comp, empCon, ops, activeOps, bookedDays, companySolicitudes };
               });
 
               const countActivas = enrichedEmpresas.filter((x) => x.emp.estado === 'activo').length;
@@ -9038,38 +9183,50 @@ const AdminDashboard = () => {
                       Aprueba o pausa cuentas, edita ficha tributaria SII, administra operadores con PIN, contratos PDF, reservas y soporte directo.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    className="btn-add-new"
-                    onClick={() => {
-                      const tempKey = 'GC-' + Math.random().toString(36).substring(2, 8).toUpperCase();
-                      const initObj = {
-                        nombre_empresa: '',
-                        email: '',
-                        password: tempKey,
-                        contacto_nombre: '',
-                        telefono: '',
-                        estado: 'activo',
-                        rut_empresa: '',
-                        razon_social: '',
-                        giro_comercial: '',
-                        direccion_tributaria: '',
-                        email_facturacion: '',
-                        tipo_operador: '',
-                        region: '',
-                        ciudad: '',
-                        sitio_web: '',
-                        descripcion: '',
-                        habilitar_acuerdo_semanal: true,
-                      };
-                      setExpandedId(null);
-                      setEditingId('new');
-                      setEditData(initObj);
-                      setEditInitialSnapshot(serializeEditState(initObj));
-                    }}
-                  >
-                    <Plus size={18} /> Registrar Nueva Empresa
-                  </button>
+                  <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+                    <button
+                      type="button"
+                      className="btn-add-new"
+                      style={{ background: '#0369a1' }}
+                      onClick={() => setAdminCompanySolicitudModal({ empresa: null })}
+                      disabled={empresas.length === 0}
+                      title="Crear solicitud de servicio y asignar guía manualmente a una empresa registrada"
+                    >
+                      <Calendar size={18} /> Agendar / Crear Solicitud
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-add-new"
+                      onClick={() => {
+                        const tempKey = 'GC-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+                        const initObj = {
+                          nombre_empresa: '',
+                          email: '',
+                          password: tempKey,
+                          contacto_nombre: '',
+                          telefono: '',
+                          estado: 'activo',
+                          rut_empresa: '',
+                          razon_social: '',
+                          giro_comercial: '',
+                          direccion_tributaria: '',
+                          email_facturacion: '',
+                          tipo_operador: '',
+                          region: '',
+                          ciudad: '',
+                          sitio_web: '',
+                          descripcion: '',
+                          habilitar_acuerdo_semanal: true,
+                        };
+                        setExpandedId(null);
+                        setEditingId('new');
+                        setEditData(initObj);
+                        setEditInitialSnapshot(serializeEditState(initObj));
+                      }}
+                    >
+                      <Plus size={18} /> Registrar Nueva Empresa
+                    </button>
+                  </div>
                 </div>
 
                 {/* RESUMEN KPI B2B */}
@@ -9153,7 +9310,7 @@ const AdminDashboard = () => {
                           </td>
                         </tr>
                       ) : (
-                        filteredEmpresas.map(({ emp, comp, empCon, ops, activeOps, bookedDays }) => {
+                        filteredEmpresas.map(({ emp, comp, empCon, ops, activeOps, bookedDays, companySolicitudes }) => {
                           const isEditingThis = editingId === emp.id;
                           const isExpandedThis = expandedId === emp.id;
                           const opForm = operatorFormByEmpresa[emp.id] || { open: false };
@@ -9250,6 +9407,16 @@ const AdminDashboard = () => {
                                   <Eye size={16}/>
                                 </button>
 
+                                <button
+                                  type="button"
+                                  onClick={() => setAdminCompanySolicitudModal({ empresa: emp })}
+                                  className="btn-action"
+                                  title="Agendar Servicio / Crear Solicitud y Asignar Guía Manualmente"
+                                  style={{ background: '#e0f2fe', color: '#0369a1', border: '1px solid #7dd3fc' }}
+                                >
+                                  <Calendar size={15} />
+                                </button>
+
                                 {emp.estado !== 'activo' ? (
                                   <button
                                     onClick={() => (emp.estado === 'pendiente' ? handleApproveEmpresa(emp) : handleTogglePauseEmpresa(emp))}
@@ -9330,10 +9497,18 @@ const AdminDashboard = () => {
                                             Herramientas de Asistencia para {emp.nombre_empresa}
                                           </strong>
                                           <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
-                                            Completitud actual: <strong>{comp.percent}%</strong> · {ops.length} operador(es) · {bookedDays.length} reserva(s) activa(s)
+                                            Completitud actual: <strong>{comp.percent}%</strong> · {ops.length} operador(es) · {companySolicitudes.length} solicitud(es) · {bookedDays.length} reserva(s) en calendario
                                           </div>
                                         </div>
                                         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                                          <button
+                                            type="button"
+                                            onClick={() => setAdminCompanySolicitudModal({ empresa: emp })}
+                                            className="btn btn-save"
+                                            style={{ padding: '7px 14px', fontSize: '0.8rem', background: '#0369a1' }}
+                                          >
+                                            <Calendar size={14} /> Agendar / Crear Solicitud
+                                          </button>
                                           <button
                                             type="button"
                                             onClick={() => startEditing(emp)}
@@ -9593,6 +9768,137 @@ const AdminDashboard = () => {
                                               </div>
                                             )}
                                           </div>
+                                        </div>
+                                      </div>
+
+                                      <div className="card-dashboard">
+                                        <div className="card-header-pro" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                            <Briefcase size={20} />
+                                            <h4>Solicitudes y Agendamientos de esta Empresa ({companySolicitudes.length})</h4>
+                                          </div>
+                                          <button
+                                            type="button"
+                                            onClick={() => setAdminCompanySolicitudModal({ empresa: emp })}
+                                            className="admin-quick-pill"
+                                            style={{ fontSize: '0.76rem', fontWeight: 700, background: '#e0f2fe', color: '#0369a1', borderColor: '#7dd3fc' }}
+                                          >
+                                            <Plus size={13} /> Crear Solicitud / Asignar Guía
+                                          </button>
+                                        </div>
+                                        <div className="card-body-pro">
+                                          {companySolicitudes.length === 0 ? (
+                                            <p style={{ color: 'var(--text-muted)', margin: 0, fontSize: '0.9rem' }}>
+                                              Esta empresa aún no tiene solicitudes registradas. Usa el botón &ldquo;Crear Solicitud / Asignar Guía&rdquo; para agendar un servicio manualmente desde Administración.
+                                            </p>
+                                          ) : (
+                                            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                                              {companySolicitudes.map((sol) => {
+                                                const estVis = getEstadoVisible(sol);
+                                                const isCanceledOrDone = ['cancelada', 'expirada', 'ejecutada'].includes(estVis);
+                                                const badgeCls =
+                                                  estVis === 'confirmada' || estVis === 'ejecutada'
+                                                    ? 'aprobado'
+                                                    : estVis === 'cancelada' || estVis === 'rechazada' || estVis === 'expirada'
+                                                      ? 'rechazado'
+                                                      : 'pendiente';
+                                                return (
+                                                  <div
+                                                    key={sol.id}
+                                                    style={{
+                                                      display: 'flex',
+                                                      justifyContent: 'space-between',
+                                                      alignItems: 'center',
+                                                      gap: '12px',
+                                                      flexWrap: 'wrap',
+                                                      background: 'var(--admin-bg)',
+                                                      padding: '12px 15px',
+                                                      borderRadius: '10px',
+                                                      border: '1px solid var(--border)',
+                                                    }}
+                                                  >
+                                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                                                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                                        <strong style={{ fontSize: '0.9rem', color: 'var(--text-main)' }}>
+                                                          {sol.servicio_titulo || sol.tipo_servicio}
+                                                        </strong>
+                                                        <span className="doc-badge doc-badge-neutral" style={{ fontSize: '0.72rem' }}>
+                                                          {sol.id}
+                                                        </span>
+                                                        {sol.origen_admin && (
+                                                          <span className="doc-badge doc-badge-valid" style={{ fontSize: '0.7rem' }}>
+                                                            Creada por Admin
+                                                          </span>
+                                                        )}
+                                                      </div>
+                                                      <div className="sub-text" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                                                        <span>
+                                                          📅 {sol.fechas?.[0] ? formatFechaLarga(sol.fechas[0]) : 'Sin fecha'}
+                                                          {sol.fechas?.length > 1 ? ` (${sol.fechas.length} días)` : ''}
+                                                        </span>
+                                                        <span>· 👥 {sol.pax || 1} pax · 🌐 {sol.idioma || 'Español'}</span>
+                                                        <span>· 💰 {formatCLP(sol.precio?.total || 0)}</span>
+                                                      </div>
+                                                      <div style={{ fontSize: '0.82rem', color: 'var(--text-main)' }}>
+                                                        <strong>Guía:</strong>{' '}
+                                                        {sol.guia_id ? (
+                                                          <span>
+                                                            {sol.guia_nombre_publico || 'Guía asignado'}{' '}
+                                                            {sol.guia_codigo ? `(${sol.guia_codigo})` : ''}
+                                                          </span>
+                                                        ) : (
+                                                          <span style={{ color: '#d97706', fontWeight: 600 }}>Sin guía asignado</span>
+                                                        )}
+                                                      </div>
+                                                    </div>
+
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                                      <span className={`status-badge ${badgeCls}`} style={{ fontSize: '0.74rem' }}>
+                                                        {ESTADO_LABEL[estVis] || estVis}
+                                                      </span>
+                                                      {!isCanceledOrDone && (
+                                                        <>
+                                                          <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                              setAssignGuideModal({
+                                                                solId: sol.id,
+                                                                guiaId: sol.guia_id || '',
+                                                              })
+                                                            }
+                                                            className="admin-quick-pill"
+                                                            style={{
+                                                              fontSize: '0.76rem',
+                                                              fontWeight: 700,
+                                                              background: '#ecfdf5',
+                                                              color: '#0E5B4C',
+                                                              borderColor: '#6ee7b7',
+                                                            }}
+                                                          >
+                                                            {sol.guia_id ? '🔄 Reasignar Guía' : '✅ Asignar Guía'}
+                                                          </button>
+                                                          <button
+                                                            type="button"
+                                                            disabled={loading}
+                                                            onClick={async () => {
+                                                              if (!window.confirm(`¿Cancelar la solicitud ${sol.id}?`)) return;
+                                                              await adminCancelSolicitud(sol.id, 'Cancelada desde ficha de Empresa en Admin');
+                                                              refreshM6Admin();
+                                                              addToast(`Solicitud ${sol.id} cancelada.`, 'info');
+                                                            }}
+                                                            className="admin-quick-pill"
+                                                            style={{ fontSize: '0.75rem', color: '#b91c1c' }}
+                                                          >
+                                                            Cancelar
+                                                          </button>
+                                                        </>
+                                                      )}
+                                                    </div>
+                                                  </div>
+                                                );
+                                              })}
+                                            </div>
+                                          )}
                                         </div>
                                       </div>
 
@@ -10568,6 +10874,20 @@ const AdminDashboard = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {adminCompanySolicitudModal && (
+        <AdminEmpresaSolicitudModal
+          isOpen={true}
+          initialEmpresa={adminCompanySolicitudModal.empresa || null}
+          empresas={empresas}
+          postulacionesGuias={postulacionesGuias}
+          postulacionesEstudiantes={postulacionesEstudiantes}
+          disponibilidad={disponibilidad}
+          loading={loading}
+          onClose={() => setAdminCompanySolicitudModal(null)}
+          onSubmit={handleAdminCreateCompanySolicitud}
+        />
       )}
 
       {/* MODAL ADMIN PARA ASIGNAR GUÍA A RESERVA WEB B2C */}

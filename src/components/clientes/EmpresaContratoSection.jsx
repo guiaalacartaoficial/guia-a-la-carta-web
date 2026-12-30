@@ -214,7 +214,7 @@ const EmpresaContratoSection = ({
           marginBottom: '1.5rem',
         }}
       >
-        <div style={{ flex: 1, minWidth: '260px' }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
             <span
               style={{
@@ -332,7 +332,7 @@ const EmpresaContratoSection = ({
             title="Contrato Comercial B2B PDF"
             style={{
               width: '100%',
-              height: '520px',
+              height: 'min(520px, 65dvh)',
               border: '1px solid #cbd5e1',
               borderRadius: '12px',
               background: '#f8fafc',
@@ -376,8 +376,8 @@ const EmpresaContratoSection = ({
           </div>
         ) : (
           <div
+            className="cp-section-pad"
             style={{
-              padding: '2rem',
               borderRadius: '12px',
               background: '#f8fafc',
               border: '1px dashed #cbd5e1',
@@ -549,7 +549,7 @@ const EmpresaContratoSection = ({
               <button
                 type="submit"
                 className="btn-portal-submit"
-                style={{ width: 'auto', minWidth: '230px', marginTop: 0 }}
+                style={{ width: 'auto', minWidth: 'min(230px, 100%)', marginTop: 0 }}
                 disabled={signingContract}
               >
                 {signingContract ? 'Registrando firma...' : 'Firmar Contrato Online →'}

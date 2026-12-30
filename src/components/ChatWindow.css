@@ -272,6 +272,7 @@
   border-radius: 14px;
   position: relative;
   word-break: break-word;
+  overflow-wrap: anywhere;
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
 }
 
@@ -312,6 +313,7 @@
   font-size: 0.875rem;
   line-height: 1.5;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .chat-bubble-meta {
@@ -569,28 +571,43 @@
 /* ── Responsive móvil ── */
 @media (max-width: 768px) {
   .chat-window {
-    height: min(72dvh, 560px);
+    height: min(74dvh, 600px);
     min-width: 0;
     border-radius: 14px;
   }
   .chat-bubble {
-    max-width: 84%;
+    max-width: 86%;
   }
   .chat-status-pill span {
     display: none;
+  }
+  .chat-close-btn,
+  .chat-attach-btn,
+  .chat-send-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .chat-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 4;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  }
+  .chat-input {
+    font-size: 16px;
   }
 }
 
 @media (max-width: 480px) {
   .chat-window {
-    height: min(70dvh, 520px);
+    height: min(74dvh, 560px);
     border-radius: 12px;
   }
   .chat-window .chat-header {
-    padding: 12px 14px;
+    padding: 10px 12px;
   }
   .chat-footer {
-    padding: 10px 10px;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
     gap: 8px;
   }
 }
@@ -875,17 +892,25 @@
 @media (max-width: 768px) {
   .b2b-messaging-grid {
     grid-template-columns: 1fr;
-    min-height: 540px;
+    min-height: 0;
   }
 
   .b2b-messaging-sidebar {
     border-right: none;
     height: auto;
-    max-height: 540px;
+    max-height: min(68dvh, 540px);
+  }
+
+  .b2b-msg-search-wrap input {
+    font-size: 16px !important;
+  }
+
+  .b2b-messaging-channel-btn {
+    min-height: 48px;
   }
 
   .b2b-messaging-main {
-    height: 560px;
+    height: min(76dvh, 620px);
   }
 
   .b2b-messaging-grid.mobile-chat-open .b2b-messaging-sidebar {
@@ -901,5 +926,6 @@
     align-items: center;
     gap: 6px;
     align-self: flex-start;
+    min-height: 40px;
   }
 }

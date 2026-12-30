@@ -1248,8 +1248,27 @@ export function AdminRelatosSection({
           border: 1px solid var(--border, #e2e8f0);
           box-shadow: 0 25px 60px rgba(10, 30, 25, 0.3);
           width: 100%;
-          max-height: 92vh;
+          max-height: 90dvh;
           overflow-y: auto;
+        }
+        @media (max-width: 560px) {
+          .gac-rel-modal-overlay {
+            padding: 6px;
+            align-items: flex-end;
+          }
+          .gac-rel-modal-card {
+            max-height: 94dvh;
+            border-radius: 16px;
+          }
+          .gac-rel-modal-head,
+          .gac-rel-modal-body,
+          .gac-rel-modal-foot {
+            padding: 12px 14px;
+          }
+          .gac-rel-modal-foot > button {
+            flex: 1 1 auto;
+            justify-content: center;
+          }
         }
         .gac-rel-modal-head {
           position: sticky;
@@ -2447,7 +2466,7 @@ export function AdminRelatosSection({
 
                   <div className="form-group full-width">
                     <label>Foto de Portada (Principal)</label>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '10px', alignItems: 'center' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))', gap: '10px', alignItems: 'center' }}>
                       <input
                         type="url"
                         className="form-control"

@@ -108,7 +108,7 @@ const EmpresaMensajesSection = ({
   });
 
   return (
-    <section className="portal-full-width-section" style={{ padding: '2rem' }}>
+    <section className="portal-full-width-section cp-section-pad">
       <h3 style={{ marginTop: 0, color: '#0A3B31' }}>
         Centro de Mensajería y Coordinación B2B
       </h3>

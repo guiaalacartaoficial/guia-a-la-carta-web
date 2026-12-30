@@ -896,7 +896,7 @@
 
 @media (max-width: 768px) {
   .ns-hero {
-    padding: 5.5rem 0 4rem;
+    padding: calc(var(--nav-height, 74px) + 2rem) 0 3.5rem;
   }
 
   .ns-hero h1 {
@@ -986,6 +986,10 @@
 @media (max-width: 480px) {
   .ns-hero h1 {
     font-size: 1.75rem;
+  }
+
+  .ns-respaldo-grid {
+    grid-template-columns: 1fr;
   }
 
   .ns-quienes-visual {

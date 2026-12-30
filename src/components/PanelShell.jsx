@@ -45,6 +45,20 @@ const PanelShell = ({
     scrollToTopClean();
   }, [activeTab]);
 
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [mobileOpen]);
+
   const allItems = useMemo(() => groups.flatMap((g) => g.items || []), [groups]);
   const activeItem = useMemo(
     () => allItems.find((it) => it.id === activeTab) || allItems[0],
@@ -113,6 +127,16 @@ const PanelShell = ({
             aria-label={collapsed ? 'Expandir menú' : 'Colapsar menú'}
           >
             {collapsed ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
+          </button>
+
+          <button
+            type="button"
+            className="ps-mobile-close-btn"
+            onClick={() => setMobileOpen(false)}
+            title="Cerrar menú"
+            aria-label="Cerrar menú del panel"
+          >
+            <X size={18} />
           </button>
         </div>
 

@@ -629,7 +629,7 @@ const AdminEvaluacionesSection = React.memo(function AdminEvaluacionesSection(pr
       {evalSubTab === 'resenas_insignias' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           {/* CONTADOR DE INSIGNIAS OTORGADAS */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '10px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(190px, 100%), 1fr))', gap: '10px' }}>
             {RECOGNITION_BADGES.map((badge) => {
               const count = (platformReviewsAdmin || []).filter(
                 (r) => Array.isArray(r.badges) && r.badges.includes(badge.id)

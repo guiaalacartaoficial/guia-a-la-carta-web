@@ -1689,7 +1689,7 @@ const AdminFinanzasSection = React.memo(function AdminFinanzasSection(props) {
                       </div>
 
                       {/* CUERPO EN 2 COLUMNAS: OPERACIÓN / IMPUESTOS + FICHA TRIBUTARIA SII */}
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '1rem' }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(290px, 100%), 1fr))', gap: '1rem' }}>
                         <div>
                           <p style={{ margin: '0 0 6px', fontWeight: 700, color: '#1e293b', fontSize: '0.96rem' }}>
                             {pay.concepto}
@@ -2414,7 +2414,7 @@ const AdminFinanzasSection = React.memo(function AdminFinanzasSection(props) {
             </div>
 
             {/* 3 TARJETAS KPI DE ESTADO */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))', gap: '12px' }}>
               <div style={{ background: 'var(--card-bg, #fff)', border: `1px solid ${isTransferEnabled ? '#86efac' : '#fecaca'}`, borderRadius: '14px', padding: '14px 16px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
                   <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#64748b' }}>Transferencia Bancaria</span>
@@ -2463,7 +2463,7 @@ const AdminFinanzasSection = React.memo(function AdminFinanzasSection(props) {
             </div>
 
             {/* GRID PRINCIPAL: TRANSFERENCIA + PASARELA WEBPAY */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: '1.25rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: '1.25rem' }}>
               {/* PANEL 1: DATOS DE TRANSFERENCIA BANCARIA */}
               <div style={{ background: 'var(--panel-bg, #fff)', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '16px', padding: '1.35rem', display: 'flex', flexDirection: 'column', gap: '0.95rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', paddingBottom: '10px', borderBottom: '1px solid #e2e8f0' }}>
@@ -2851,7 +2851,7 @@ const AdminFinanzasSection = React.memo(function AdminFinanzasSection(props) {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: '1rem' }}>
                 <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '14px' }}>
                   <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#065f46', background: '#ecfdf5', padding: '3px 8px', borderRadius: '999px' }}>
                     Opción 1 · Transferencia Corporativa
@@ -2991,7 +2991,7 @@ const AdminFinanzasSection = React.memo(function AdminFinanzasSection(props) {
                   </div>
 
                   {/* SELECCIÓN DE EMPRESA Y DATOS DE DESTINO */}
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '0.8rem' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(210px, 100%), 1fr))', gap: '0.8rem' }}>
                     <div>
                       <label style={{ fontSize: '0.76rem', fontWeight: 700, display: 'block', marginBottom: '4px' }}>
                         Empresa / Agencia Registrada

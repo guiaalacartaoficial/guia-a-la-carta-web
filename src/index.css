@@ -30,12 +30,33 @@
   --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
   --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
   --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+
+  /* Safe areas (requiere viewport-fit=cover en index.html) */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  /* Padding lateral responsivo para contenedores */
+  --container-px: clamp(1rem, 4vw, 1.5rem);
+
+  /* Offset inferior extra para elementos flotantes (lo sube PWA/Toast sobre docks móviles) */
+  --mobile-dock-offset: 0px;
+
+  /* Capas z-index de referencia */
+  --z-nav: 1000;
+  --z-nav-drawer: 1001;
+  --z-modal: 2000;
+  --z-toast: 99999;
 }
 
 /* ===== RESET ===== */
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
 html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* En <html> el overflow se propaga al viewport: no rompe position: sticky */
   overflow-x: hidden;
   max-width: 100%;
 }
@@ -46,9 +67,19 @@ body {
   color: var(--c-text-main);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  /* clip (no hidden): recorta desbordes sin crear scroll container → sticky sigue funcionando */
+  overflow-x: clip;
   max-width: 100%;
 }
+
+/* Bloqueo de scroll cuando hay drawer/modal abierto (Navbar añade la clase) */
+body.no-scroll { overflow: hidden; touch-action: none; }
+
+img, video { max-width: 100%; }
+img { height: auto; }
+
+/* Evita palabras largas (emails, URLs) desbordando en móviles */
+p, li, h1, h2, h3, h4, h5, h6, td, th, dd, blockquote { overflow-wrap: break-word; }
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
@@ -62,12 +93,75 @@ ul, ol { list-style: none; }
 
 /* ===== LAYOUT ===== */
 .app-container {
-  overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100%;
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
 }
-.container { max-width: 1200px; margin: 0 auto; padding: 0 var(--s-4); }
+.app-main { flex: 1; min-width: 0; }
+.container { max-width: 1200px; margin: 0 auto; padding: 0 var(--container-px); width: 100%; }
 .section   { padding: var(--s-10) 0; }
+@media (max-width: 1024px) { .section { padding: 4.5rem 0; } }
+@media (max-width: 640px)  { .section { padding: 3.5rem 0; } }
+
+/* =====================================================================
+   UTILIDADES RESPONSIVAS GLOBALES (usables por cualquier página)
+   ---------------------------------------------------------------------
+   .rg-2         Grid 2 col → 1 col (≤640px). Columnas mín. 280px.
+   .rg-3         Grid 3 col → 2 col (≤1024px) → 1 col (≤640px).
+   .rg-4         Grid 4 col → 2 col (≤1024px) → 1 col (≤480px).
+                 Todas: gap 1.5rem (sobrescribible con --rg-gap), hijos min-width:0.
+   .table-scroll Contenedor con scroll horizontal táctil para tablas anchas.
+   .stack-mobile Flex row que pasa a column (≤640px), hijos al 100% de ancho.
+   .wrap         flex-wrap: wrap.
+   .min-w-0      min-width: 0 (evita desbordes en hijos flex/grid).
+   .hide-mobile  Oculta ≤640px.   .show-mobile  Solo visible ≤640px.
+   .btn-block-mobile  Botón 100% ancho en ≤640px.
+   .safe-bottom  padding-bottom con safe-area-inset-bottom.
+   Variables: --safe-top/right/bottom/left, --container-px, --mobile-dock-offset
+   ===================================================================== */
+.rg-2, .rg-3, .rg-4 { display: grid; gap: var(--rg-gap, 1.5rem); }
+.rg-2 > *, .rg-3 > *, .rg-4 > * { min-width: 0; }
+.rg-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rg-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1024px) {
+  .rg-3, .rg-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .rg-2, .rg-3 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .rg-4 { grid-template-columns: minmax(0, 1fr); }
+}
+
+.table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.table-scroll > table { min-width: 600px; }
+
+.stack-mobile { display: flex; gap: var(--stack-gap, 1rem); }
+@media (max-width: 640px) {
+  .stack-mobile { flex-direction: column; align-items: stretch; }
+  .stack-mobile > * { width: 100%; max-width: 100%; }
+}
+
+.wrap { flex-wrap: wrap; }
+.min-w-0 { min-width: 0; }
+.safe-bottom { padding-bottom: calc(var(--safe-bottom) + var(--s-3)); }
+.show-mobile { display: none !important; }
+@media (max-width: 640px) {
+  .hide-mobile { display: none !important; }
+  .show-mobile { display: revert !important; }
+  .btn-block-mobile { width: 100%; }
+}
 
 /* ===== UTILITY CLASSES ===== */
 .text-center  { text-align: center; }
@@ -89,6 +183,11 @@ ul, ol { list-style: none; }
   font-family: var(--font-heading); font-weight: 600; font-size: 1rem;
   border-radius: var(--radius-full); border: none; cursor: pointer;
   transition: all 0.3s ease;
+  max-width: 100%;
+  min-height: 44px;
+  text-align: center;
+  line-height: 1.25;
+  gap: 0.5rem;
 }
 .btn-primary {
   background-color: var(--c-primary); color: white;
@@ -118,6 +217,12 @@ ul, ol { list-style: none; }
 
 .border-white { border: 1px solid rgba(255,255,255,0.3) !important; }
 
+@media (max-width: 640px) {
+  .btn { padding: 0.75rem 1.25rem; font-size: 0.95rem; white-space: normal; }
+  .btn-primary, .btn-hero, .btn-whatsapp { padding: 0.75rem 1.5rem; }
+  .btn-hero, .btn-whatsapp { font-size: 1rem; }
+}
+
 /* ===== FORMS ===== */
 .form-group { margin-bottom: var(--s-4); }
 .form-label { display: block; font-family: var(--font-heading); font-weight: 600; margin-bottom: var(--s-2); color: var(--c-primary-dark); }
@@ -134,9 +239,16 @@ ul, ol { list-style: none; }
 }
 .form-textarea { resize: vertical; min-height: 120px; }
 
+/* Evita el zoom automático de iOS al enfocar campos (requiere ≥16px) */
+@media (max-width: 768px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  select,
+  textarea { font-size: 16px !important; }
+}
+
 /* ===== SHARED SECTION CLASSES ===== */
 .section-head { margin-bottom: var(--s-5); }
-.bajada { font-size: 1.15rem; color: var(--c-text-light); max-width: 750px; margin: 0 auto; line-height: 1.6; font-weight: 500; }
+.bajada { font-size: clamp(1rem, 0.95rem + 0.4vw, 1.15rem); color: var(--c-text-light); max-width: 750px; margin: 0 auto; line-height: 1.6; font-weight: 500; }
 .bajada-resalte { font-size: 1.1rem; color: var(--c-primary-dark); }
 .bg-light { background-color: #F8FAF6; }
 

@@ -8,9 +8,169 @@
   position: relative;
   background-color: var(--c-primary-dark);
   color: white;
-  padding: 120px 0 5.5rem;
+  padding: calc(var(--nav-height, 74px) + 3.5rem) 0 4.5rem;
   overflow: hidden;
   text-align: center;
+}
+
+.guias-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(159, 192, 90, 0.18);
+  border: 1px solid rgba(159, 192, 90, 0.45);
+  color: #d9f99d;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  max-width: 100%;
+}
+
+.guias-hero-ctas {
+  margin-top: 1.5rem;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.guias-hero-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.guias-hero-btn-secondary {
+  color: white;
+  border-color: rgba(255, 255, 255, 0.4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.guias-niveles-section {
+  background-color: var(--c-primary-dark);
+  padding-bottom: 3rem;
+  padding-top: 4rem;
+}
+
+.guias-niveles-title {
+  color: white;
+  margin-bottom: 1rem;
+}
+
+.guias-niveles-subtitle {
+  max-width: 700px;
+  margin: 0 auto 3rem auto;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 1.1rem;
+}
+
+.guias-niveles-footnote {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.guias-directory-section {
+  background-color: #CDE0CC;
+  padding-top: 2.5rem;
+  padding-bottom: 4rem;
+}
+
+.guias-directory-title {
+  color: var(--c-primary-dark);
+}
+
+.guias-directory-subtitle {
+  color: #1e3a34;
+  max-width: 680px;
+  margin: 0 auto 1.5rem auto;
+}
+
+.guias-map-title {
+  margin: 0;
+  color: var(--c-primary-dark);
+}
+
+.guias-map-subtitle {
+  margin: 3px 0 0;
+  font-size: 0.86rem;
+  color: #64748b;
+}
+
+.guias-map-filter-btn {
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  min-height: 40px;
+}
+
+.guias-map-canvas {
+  height: 480px;
+  width: 100%;
+  border-radius: 0 0 16px 16px;
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  z-index: 0;
+}
+
+.guias-map-canvas .leaflet-pane,
+.guias-map-canvas .leaflet-control {
+  z-index: auto;
+}
+
+.guias-map-canvas .leaflet-top,
+.guias-map-canvas .leaflet-bottom {
+  z-index: 10;
+}
+
+.guias-empty-box {
+  padding: 2.5rem 1.25rem;
+  background: #f8fafc;
+  border-radius: 16px;
+  border: 1px dashed #cbd5e1;
+}
+
+.guias-empty-icon {
+  margin-bottom: 1rem;
+}
+
+.guias-empty-title {
+  color: #475569;
+}
+
+.guias-empty-desc {
+  color: #64748b;
+  max-width: 500px;
+  margin: 0 auto 1.25rem;
+}
+
+.guias-sello-container {
+  display: flex;
+  justify-content: center;
+}
+
+.guias-junior-subtitle {
+  color: #1e3a34;
+  max-width: 680px;
+  margin: -1rem auto 2.2rem auto;
+}
+
+.guias-junior-loading {
+  padding: 2rem;
+  color: var(--c-text-light);
+}
+
+.guias-junior-empty {
+  padding: 2.5rem 1.25rem;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 16px;
+  color: #64748b;
 }
 
 .guias-hero-bg {
@@ -278,6 +438,7 @@
 .ideal-box {
   flex-grow: 1;
   margin-bottom: 1.5rem;
+  text-align: left;
 }
 
 .ideal-box strong {
@@ -660,6 +821,7 @@
 .guia-profile-card {
   justify-content: space-between;
   border: 1px solid rgba(14, 91, 76, 0.12);
+  cursor: pointer;
 }
 
 .guia-card-top-badges {
@@ -801,11 +963,175 @@
 
 .guia-btn-perfil {
   width: 100%;
+  min-height: 42px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   font-weight: 700;
   font-size: 0.92rem;
+}
+
+/* Ajustes responsivos adicionales para Guias */
+@media (max-width: 768px) {
+  .guias-header {
+    padding: calc(var(--nav-height, 74px) + 2rem) 0 3rem;
+  }
+
+  .guias-header h1 {
+    font-size: clamp(1.75rem, 6.5vw, 2.3rem);
+    line-height: 1.15;
+  }
+
+  .guias-header p {
+    font-size: 0.98rem;
+  }
+
+  .guias-hero-ctas {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .guias-niveles-section,
+  .guias-directory-section {
+    padding-top: 2.5rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .guias-niveles-subtitle {
+    font-size: 0.98rem;
+    margin-bottom: 2rem;
+  }
+
+  .nivel-detail-card {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .guias-filters-dashboard {
+    padding: 1rem;
+    margin-bottom: 2rem;
+    border-radius: 14px;
+  }
+
+  .filtro-input,
+  .filtro-select {
+    min-height: 42px;
+    font-size: 0.9rem;
+  }
+
+  .filtros-actions-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .filtros-chips-group {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .filtro-toggle-chip {
+    min-height: 40px;
+    padding: 6px 12px;
+    font-size: 0.78rem;
+  }
+
+  .btn-clear-guias-filters {
+    min-height: 40px;
+  }
+
+  .view-mode-toggle {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .view-btn {
+    justify-content: center;
+    min-height: 40px;
+    padding: 6px 10px;
+  }
+
+  .guias-map-view-header {
+    padding: 1rem;
+  }
+
+  .guias-map-canvas {
+    height: 380px;
+  }
+
+  .guias-grid {
+    gap: 1.25rem;
+  }
+
+  .guia-img-container {
+    height: 225px;
+  }
+
+  .guia-card-top-badges {
+    flex-wrap: wrap;
+    gap: 6px;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+  }
+
+  .guia-code-chip {
+    font-size: 0.7rem;
+    padding: 3px 8px;
+  }
+
+  .guia-card-rating-badge {
+    font-size: 0.7rem;
+    padding: 2px 7px;
+  }
+
+  .guia-badge {
+    font-size: 0.72rem;
+    padding: 3px 9px;
+  }
+
+  .sello-card-central {
+    width: 100%;
+    padding: 2rem 1.25rem;
+    border-radius: 24px;
+  }
+
+  .junior-section {
+    padding: 2.5rem 0;
+  }
+
+  .junior-section h2 {
+    font-size: 1.6rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .guias-junior-subtitle {
+    margin: -0.75rem auto 1.75rem auto;
+    font-size: 0.94rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .guia-info {
+    padding: 1rem;
+  }
+
+  .guia-profile-card-head h3 {
+    font-size: 1.2rem;
+  }
+
+  .guias-map-canvas {
+    height: 320px;
+  }
+
+  .filtros-chips-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filtro-toggle-chip {
+    justify-content: center;
+  }
 }
 

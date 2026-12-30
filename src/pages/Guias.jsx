@@ -277,7 +277,6 @@ const Guias = () => {
       className={`guia-card guia-profile-card ${guia.nivel}`}
       key={guia.id}
       onClick={() => navigate(`/guias/${guia.id}`)}
-      style={{ cursor: 'pointer' }}
     >
       <div className="guia-img-container">
         <img
@@ -373,35 +372,20 @@ const Guias = () => {
       <section className="guias-header">
         <div className="guias-hero-bg"></div>
         <div className="container text-center">
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              background: 'rgba(159, 192, 90, 0.18)',
-              border: '1px solid rgba(159, 192, 90, 0.45)',
-              color: '#d9f99d',
-              padding: '5px 14px',
-              borderRadius: '999px',
-              fontSize: '0.82rem',
-              fontWeight: 700,
-              marginBottom: '1rem',
-            }}
-          >
+          <span className="guias-hero-eyebrow">
             <Sparkles size={14} /> Directorio Oficial de Guías Verificados
           </span>
           <h1>Nuestros Guías y Perfiles Profesionales</h1>
           <p>
             Explora el perfil completo, experiencia en terreno, idiomas, rutas y certificaciones oficiales de cada profesional acreditado por Guía a la Carta en todo Chile.
           </p>
-          <div style={{ marginTop: '1.5rem', display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
-            <Link to="/tienda" className="btn btn-hero" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+          <div className="guias-hero-ctas">
+            <Link to="/tienda" className="btn btn-hero guias-hero-btn-primary">
               <ShoppingBag size={18} /> Explorar Tienda de Servicios y Tours
             </Link>
             <Link
               to="/reservar"
-              className="btn btn-outline"
-              style={{ color: 'white', borderColor: 'rgba(255,255,255,0.4)' }}
+              className="btn btn-outline guias-hero-btn-secondary"
             >
               Cotizar Operación a Medida
             </Link>
@@ -412,10 +396,10 @@ const Guias = () => {
       <div className="footer-accent-bar" />
 
       {/* SECCIÓN NIVELES DE GUÍAS */}
-      <section className="section text-center" style={{ backgroundColor: 'var(--c-primary-dark)', paddingBottom: '3rem', paddingTop: '4rem' }}>
+      <section className="section text-center guias-niveles-section">
         <div className="container">
-          <h2 style={{ color: 'white', marginBottom: '1rem' }}>Niveles de Guía Disponibles</h2>
-          <p className="bajada" style={{ marginBottom: '3rem', maxWidth: '700px', margin: '0 auto 3rem auto', color: 'rgba(255, 255, 255, 0.8)', fontSize: '1.1rem' }}>
+          <h2 className="guias-niveles-title">Niveles de Guía Disponibles</h2>
+          <p className="bajada guias-niveles-subtitle">
             Cada servicio requiere un nivel distinto de experiencia, autonomía y representación.
           </p>
 
@@ -426,7 +410,7 @@ const Guias = () => {
               </div>
               <div className="nivel-body">
                 <p className="perfil-desc">Apoyo operativo o servicios de menor complejidad.</p>
-                <div className="ideal-box" style={{ textAlign: 'left' }}>
+                <div className="ideal-box">
                   <strong>IDEAL PARA:</strong>
                   <ul>
                     <li><CheckCircle size={16} /> Servicios simples</li>
@@ -444,7 +428,7 @@ const Guias = () => {
               </div>
               <div className="nivel-body">
                 <p className="perfil-desc">Operativo estándar, autónomo y con experiencia comprobable.</p>
-                <div className="ideal-box" style={{ textAlign: 'left' }}>
+                <div className="ideal-box">
                   <strong>IDEAL PARA:</strong>
                   <ul>
                     <li><CheckCircle size={16} /> Tours regulares</li>
@@ -461,7 +445,7 @@ const Guias = () => {
               </div>
               <div className="nivel-body">
                 <p className="perfil-desc">Máxima resolución y capacidad de representación.</p>
-                <div className="ideal-box" style={{ textAlign: 'left' }}>
+                <div className="ideal-box">
                   <strong>IDEAL PARA:</strong>
                   <ul>
                     <li><CheckCircle size={16} /> Servicios exigentes</li>
@@ -472,7 +456,7 @@ const Guias = () => {
               </div>
             </div>
           </div>
-          <p className="mt-4" style={{ fontSize: '0.9rem', color: 'rgba(255, 255, 255, 0.6)' }}>
+          <p className="mt-4 guias-niveles-footnote">
             * La categoría del guía se define según el nivel de exigencia técnica y operativa del servicio.
           </p>
         </div>
@@ -481,12 +465,12 @@ const Guias = () => {
       <div className="footer-accent-bar" />
 
       {/* SECCIÓN PRINCIPAL: FILTROS AVANZADOS Y GUÍAS PROFESIONALES */}
-      <section className="section" style={{ backgroundColor: '#CDE0CC', paddingTop: '2.5rem', paddingBottom: '4rem' }}>
+      <section className="section guias-directory-section">
         <div className="container">
-          <h2 className="text-center mb-2" style={{ color: 'var(--c-primary-dark)' }}>
+          <h2 className="text-center mb-2 guias-directory-title">
             Perfiles de Nuestros Guías Profesionales
           </h2>
-          <p className="text-center mb-4" style={{ color: '#1e3a34', maxWidth: '680px', margin: '0 auto 1.5rem auto' }}>
+          <p className="text-center mb-4 guias-directory-subtitle">
             Haz clic en cualquier guía para abrir su <strong>Perfil Público Completo</strong> con su biografía, rutas dominadas, credencial oficial y servicios disponibles.
           </p>
 
@@ -651,25 +635,24 @@ const Guias = () => {
             <div className="guias-map-view-box">
               <div className="guias-map-view-header">
                 <div>
-                  <h4 style={{ margin: 0, color: 'var(--c-primary-dark)' }}>
+                  <h4 className="guias-map-title">
                     🗺️ Cobertura Geográfica de Guía a la Carta
                   </h4>
-                  <p style={{ margin: '3px 0 0', fontSize: '0.86rem', color: '#64748b' }}>
+                  <p className="guias-map-subtitle">
                     Haz clic en cualquier pin regional para ver sus guías verificados en terreno.
                   </p>
                 </div>
                 {selectedRegion && (
                   <button
                     type="button"
-                    className="btn btn-primary"
-                    style={{ padding: '0.45rem 1rem', fontSize: '0.85rem' }}
+                    className="btn btn-primary guias-map-filter-btn"
                     onClick={() => setViewMode('grid')}
                   >
                     Ver los guías de {selectedRegion} en Cuadrícula →
                   </button>
                 )}
               </div>
-              <div style={{ height: '480px', width: '100%', borderRadius: '0 0 16px 16px', overflow: 'hidden' }}>
+              <div className="guias-map-canvas">
                 <ChileMap
                   onSelectRegion={(reg) => {
                     setSelectedRegion(reg);
@@ -701,10 +684,10 @@ const Guias = () => {
                   {filteredGuiasActivos.map((guia) => renderProfileCard(guia))}
                 </div>
               ) : (
-                <div className="text-center" style={{ padding: '3rem', background: '#f8fafc', borderRadius: '16px', border: '1px dashed #cbd5e1' }}>
-                  <Shield size={48} color="#94a3b8" style={{ marginBottom: '1rem' }} />
-                  <h3 style={{ color: '#475569' }}>Sin resultados con esos filtros</h3>
-                  <p style={{ color: '#64748b', maxWidth: '500px', margin: '0 auto 1.25rem' }}>
+                <div className="text-center guias-empty-box">
+                  <Shield size={48} color="#94a3b8" className="guias-empty-icon" />
+                  <h3 className="guias-empty-title">Sin resultados con esos filtros</h3>
+                  <p className="guias-empty-desc">
                     Prueba cambiando los criterios de búsqueda, seleccionando otra región o limpiando los filtros para explorar nuestra red.
                   </p>
                   <button
@@ -725,7 +708,7 @@ const Guias = () => {
 
       {/* SECCIÓN SELLO DE CALIDAD */}
       <section className="section-sello-central">
-        <div className="container" style={{ display: 'flex', justifyContent: 'center' }}>
+        <div className="container guias-sello-container">
           <div className="sello-card-central text-center">
             <span className="sello-pre-title-simple">Estándar de Calidad</span>
             <h2>Sello Guía a la Carta</h2>
@@ -748,21 +731,21 @@ const Guias = () => {
         <section className="junior-section">
           <div className="container">
             <h2>Perfiles de la Red de Guías Junior</h2>
-            <p className="text-center mb-5" style={{ color: '#1e3a34', maxWidth: '680px', margin: '-1rem auto 2.2rem auto' }}>
+            <p className="text-center mb-5 guias-junior-subtitle">
               Estudiantes de turismo en etapa de titulación y egresados verificados, listos para apoyo operativo en terreno, transfers y guiados asistidos.
             </p>
 
             {loading ? (
-              <div className="text-center" style={{ padding: '2rem', color: 'var(--c-text-light)' }}>
-                <Clock className="spin" size={24} style={{ marginBottom: '1rem' }} />
+              <div className="text-center guias-junior-loading">
+                <Clock className="spin" size={24} />
               </div>
             ) : filteredGuiasJunior.length > 0 ? (
               <div className="guias-grid">
                 {filteredGuiasJunior.map((guia) => renderProfileCard(guia))}
               </div>
             ) : (
-              <div className="text-center" style={{ padding: '3rem', background: 'rgba(255,255,255,0.6)', borderRadius: '16px' }}>
-                <p style={{ color: '#64748b' }}>No se encontraron guías junior que coincidan con estos filtros específicos.</p>
+              <div className="text-center guias-junior-empty">
+                <p>No se encontraron guías junior que coincidan con estos filtros específicos.</p>
               </div>
             )}
           </div>

@@ -82,7 +82,7 @@ const EmpresaEjecutadosSection = ({
   };
 
   return (
-    <section className="portal-full-width-section" style={{ padding: '2rem' }}>
+    <section className="portal-full-width-section cp-section-pad">
       <div
         className="tab-section-header"
         style={{ padding: 0, border: 'none', marginBottom: '2rem', background: 'none' }}

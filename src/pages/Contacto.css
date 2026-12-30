@@ -36,5 +36,7 @@
 }
 @media (max-width: 600px) {
   .form-grid-2 { grid-template-columns: 1fr; }
-  .contacto-page { padding-top: 100px; }
+  .contacto-page { padding-top: calc(var(--nav-height, 74px) + 1.5rem); }
+  .contacto-info-card,
+  .contacto-form-card { padding: var(--s-4); }
 }

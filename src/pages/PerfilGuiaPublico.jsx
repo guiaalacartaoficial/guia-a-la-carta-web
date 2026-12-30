@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ShieldCheck,
@@ -89,6 +89,8 @@ const PerfilGuiaPublico = ({
   const [showCredentialModal, setShowCredentialModal] = useState(false);
   const [activePitchModal, setActivePitchModal] = useState(null);
   const [activePhotoIndex, setActivePhotoIndex] = useState(null);
+  const touchStartXRef = useRef(null);
+  const isTouchDevice = typeof window !== 'undefined' && Boolean(L.Browser.mobile || window.matchMedia?.('(pointer: coarse)')?.matches);
 
   useEffect(() => {
     if (previewRecord) {
@@ -293,20 +295,45 @@ const PerfilGuiaPublico = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activePhotoIndex, galleryPhotos.length]);
 
+  const handleLightboxTouchStart = (e) => {
+    if (e.touches && e.touches.length === 1) {
+      touchStartXRef.current = e.touches[0].clientX;
+    }
+  };
+
+  const handleLightboxTouchEnd = (e) => {
+    if (touchStartXRef.current === null || galleryPhotos.length <= 1) {
+      touchStartXRef.current = null;
+      return;
+    }
+    const endX = e.changedTouches?.[0]?.clientX;
+    if (typeof endX === 'number') {
+      const deltaX = endX - touchStartXRef.current;
+      if (Math.abs(deltaX) > 45) {
+        if (deltaX < 0) {
+          setActivePhotoIndex((prev) => (prev < galleryPhotos.length - 1 ? prev + 1 : 0));
+        } else {
+          setActivePhotoIndex((prev) => (prev > 0 ? prev - 1 : galleryPhotos.length - 1));
+        }
+      }
+    }
+    touchStartXRef.current = null;
+  };
+
   if (loading) {
     return (
-      <div className="public-profile-page" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '70vh' }}>
-        <p style={{ color: 'var(--c-primary)', fontWeight: 600 }}>Cargando perfil oficial del guía...</p>
+      <div className={`public-profile-page profile-state-loading${isPreview ? ' is-preview' : ''}`}>
+        <p className="profile-state-loading-text">Cargando perfil oficial del guía...</p>
       </div>
     );
   }
 
   if (!profile) {
     return (
-      <div className="public-profile-page" style={{ paddingTop: '8rem', textAlign: 'center' }}>
+      <div className="public-profile-page profile-state-empty">
         <div className="container">
-          <h2 style={{ color: 'var(--c-primary-dark)' }}>Perfil no encontrado o en proceso de validación</h2>
-          <p style={{ color: '#64748b', marginBottom: '1.5rem' }}>
+          <h2 className="profile-state-empty-title">Perfil no encontrado o en proceso de validación</h2>
+          <p className="profile-state-empty-desc">
             Este perfil aún no se encuentra publicado o el enlace no es válido.
           </p>
           <Link to="/guias" className="btn btn-primary">
@@ -387,7 +414,7 @@ const PerfilGuiaPublico = ({
   };
 
   return (
-    <div className="public-profile-page" style={isPreview ? { paddingBottom: '2rem', minHeight: 'auto' } : {}}>
+    <div className={`public-profile-page${isPreview ? ' is-preview' : ''}`}>
       {profile && (
         <SEOHead
           title={`${protectedName} - ${profile.titular || 'Guía Certificado'} | ${profile.ubicacion || 'Chile'}`}
@@ -424,10 +451,9 @@ const PerfilGuiaPublico = ({
       )}
       {/* HERO CON PORTADA */}
       <div
-        className="profile-hero-banner"
+        className={`profile-hero-banner${isPreview ? ' is-preview' : ''}`}
         style={{
           backgroundImage: `url(${coverUrl})`,
-          ...(isPreview ? { height: '230px', borderRadius: '16px 16px 0 0' } : {}),
         }}
       >
         {!isPreview && (
@@ -441,14 +467,14 @@ const PerfilGuiaPublico = ({
 
       <div className="container">
         {isPreview && (
-          <div className="public-profile-preview-banner" style={{ marginTop: '1rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <Sparkles size={20} color="#9FC05A" />
+          <div className="public-profile-preview-banner">
+            <div className="preview-banner-info">
+              <Sparkles size={20} color="#9FC05A" className="preview-banner-icon" />
               <div>
-                <strong style={{ display: 'block', fontSize: '0.95rem' }}>
+                <strong className="preview-banner-title">
                   Modo Vista Previa del Perfil Público
                 </strong>
-                <span style={{ fontSize: '0.82rem', opacity: 0.9 }}>
+                <span className="preview-banner-desc">
                   Así es exactamente como las empresas y visitantes ven este perfil en la sección Nuestros Guías (con tu apellido y contacto personal protegidos).
                 </span>
               </div>
@@ -457,8 +483,7 @@ const PerfilGuiaPublico = ({
               <button
                 type="button"
                 onClick={onClosePreview}
-                className="btn btn-secondary"
-                style={{ background: '#ffffff', color: '#0A3B31', padding: '0.45rem 1rem', fontSize: '0.85rem' }}
+                className="btn btn-secondary preview-banner-close-btn"
               >
                 Cerrar Vista Previa
               </button>
@@ -514,7 +539,7 @@ const PerfilGuiaPublico = ({
               </div>
             </div>
 
-            <div className="profile-header-actions">
+            <div className={`profile-header-actions${isPreview ? ' is-preview' : ''}`}>
               {!isPreview && (
                 <button
                   type="button"
@@ -535,7 +560,7 @@ const PerfilGuiaPublico = ({
                 onClick={() => setShowCredentialModal(true)}
                 title="Ver e imprimir la credencial oficial con código QR y certificación"
               >
-                <Award size={16} /> Ver Credencial Oficial
+                <Award size={16} /> <span>Ver Credencial Oficial</span>
               </button>
 
               {!isPreview && (
@@ -545,7 +570,7 @@ const PerfilGuiaPublico = ({
                   onClick={handleShareProfile}
                 >
                   <Share2 size={16} />
-                  {copiedLink ? '¡Enlace Oficial Copiado!' : 'Compartir Perfil Oficial'}
+                  <span>{copiedLink ? '¡Enlace Oficial Copiado!' : 'Compartir Perfil Oficial'}</span>
                 </button>
               )}
             </div>
@@ -610,24 +635,24 @@ const PerfilGuiaPublico = ({
         {/* CUERPO EN 2 COLUMNAS */}
         <div className="profile-body-grid">
           {/* COLUMNA PRINCIPAL */}
-          <div>
+          <div className="profile-main-col">
             {/* SOBRE MÍ */}
-            <div className="profile-section-card">
+            <div className="profile-section-card profile-card-bio">
               <h3 className="profile-section-title">
                 <Compass size={20} /> Presentación y Perfil Profesional
               </h3>
               {profile.biografia && String(profile.biografia).trim() ? (
                 <p className="profile-bio-text">{profile.biografia}</p>
               ) : (
-                <p style={{ color: '#64748b', margin: 0, fontSize: '0.9rem' }}>
+                <p className="profile-empty-note">
                   Sin presentación registrada por este guía aún.
                 </p>
               )}
 
               {/* ESPECIALIDADES */}
               {(tiposSlugs.length > 0 || tiposOtros.length > 0) && (
-                <div style={{ marginTop: '1.4rem' }}>
-                  <h4 style={{ fontSize: '0.88rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: '#64748b', marginBottom: '0.65rem' }}>
+                <div className="profile-specialties-block">
+                  <h4 className="profile-subheading">
                     Especialidades de Guiado
                   </h4>
                   <div className="profile-chips-wrap">
@@ -649,7 +674,7 @@ const PerfilGuiaPublico = ({
             </div>
 
             {/* RUTAS Y EXPERIENCIA EN TERRENO */}
-            <div className="profile-section-card">
+            <div className="profile-section-card profile-card-routes">
               <h3 className="profile-section-title">
                 <MapPin size={20} /> Experiencia en Terreno y Destinos Dominados
               </h3>
@@ -662,27 +687,29 @@ const PerfilGuiaPublico = ({
                   ))}
                 </div>
               ) : (
-                <p style={{ color: '#64748b', margin: 0, fontSize: '0.9rem' }}>
+                <p className="profile-empty-note">
                   Sin rutas ni experiencia en terreno registradas aún.
                 </p>
               )}
 
               {/* MINI-MAPA DE COBERTURA GEOGRÁFICA Y RUTAS DEL GUÍA */}
-              <div style={{ marginTop: '1.25rem', borderRadius: '12px', overflow: 'hidden', border: '1px solid #e2e8f0' }}>
-                <div style={{ background: '#f8fafc', padding: '0.65rem 1rem', borderBottom: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--c-primary-dark)' }}>
+              <div className="profile-minimap-box">
+                <div className="profile-minimap-header">
+                  <span className="profile-minimap-title">
                     🗺️ Base Operativa y Rutas Verificadas: {regionBase}
                   </span>
-                  <span style={{ fontSize: '0.74rem', color: '#64748b' }}>
+                  <span className="profile-minimap-badge">
                     Sello Oficial Guía a la Carta
                   </span>
                 </div>
-                <div style={{ height: '220px', width: '100%' }}>
+                <div className="profile-minimap-canvas">
                   <MapContainer
                     center={[guideRegionCoord.lat, guideRegionCoord.lng]}
                     zoom={7}
                     scrollWheelZoom={false}
-                    style={{ height: '100%', width: '100%' }}
+                    dragging={!isTouchDevice}
+                    tap={false}
+                    className="profile-leaflet-map"
                   >
                     <TileLayer
                       attribution='&copy; OpenStreetMap contributors &copy; Esri'
@@ -693,11 +720,9 @@ const PerfilGuiaPublico = ({
                     />
                     <Marker position={[guideRegionCoord.lat, guideRegionCoord.lng]} icon={guidePinIcon}>
                       <Popup>
-                        <div style={{ padding: '4px' }}>
-                          <strong style={{ display: 'block', color: '#0E5B4C' }}>{protectedName}</strong>
-                          <span style={{ fontSize: '0.78rem', color: '#64748b' }}>
-                            Base Operativa en {regionBase}
-                          </span>
+                        <div className="profile-map-popup">
+                          <strong>{protectedName}</strong>
+                          <span>Base Operativa en {regionBase}</span>
                         </div>
                       </Popup>
                     </Marker>
@@ -706,18 +731,18 @@ const PerfilGuiaPublico = ({
               </div>
 
               {/* FORMACIÓN ACADÉMICA */}
-              <div style={{ marginTop: '1.6rem', paddingTop: '1.35rem', borderTop: '1px solid #f1f5f9' }}>
-                <h3 className="profile-section-title" style={{ marginBottom: '0.85rem' }}>
+              <div className="profile-education-block">
+                <h3 className="profile-section-title">
                   <GraduationCap size={20} /> Formación Académica y Certificaciones
                 </h3>
                 {educationItems.length > 0 ? (
-                  <ul style={{ margin: 0, paddingLeft: '1.2rem', color: '#334155', lineHeight: 1.75 }}>
+                  <ul className="profile-education-list">
                     {educationItems.map((ed, idx) => (
                       <li key={idx}>{ed}</li>
                     ))}
                   </ul>
                 ) : (
-                  <p style={{ color: '#64748b', margin: 0, fontSize: '0.9rem' }}>
+                  <p className="profile-empty-note">
                     Sin formación académica registrada aún.
                   </p>
                 )}
@@ -726,13 +751,13 @@ const PerfilGuiaPublico = ({
 
             {/* SERVICIOS PUBLICADOS EN LA TIENDA */}
             {services.length > 0 && (
-              <div className="profile-section-card">
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.15rem', flexWrap: 'wrap', gap: '0.5rem' }}>
-                  <h3 className="profile-section-title" style={{ margin: 0 }}>
+              <div className="profile-section-card profile-card-services">
+                <div className="profile-section-header-row">
+                  <h3 className="profile-section-title">
                     <Briefcase size={20} /> Servicios y Experiencias que Presta ({services.length})
                   </h3>
                   {!isPreview && (
-                    <Link to="/tienda" style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--c-primary)' }}>
+                    <Link to="/tienda" className="profile-section-link">
                       Ver toda la Tienda →
                     </Link>
                   )}
@@ -753,8 +778,8 @@ const PerfilGuiaPublico = ({
                         <h4>{srv.titulo}</h4>
                         <p>{srv.descripcion}</p>
                         <div className="profile-service-footer">
-                          <div>
-                            <span style={{ display: 'block', fontSize: '0.7rem', color: '#64748b' }}>
+                          <div className="profile-service-price-wrap">
+                            <span className="profile-service-price-label">
                               Tarifa Oficial ({srv.duracion})
                             </span>
                             <span className="profile-service-price">
@@ -764,8 +789,7 @@ const PerfilGuiaPublico = ({
                           {!isPreview && (
                             <Link
                               to={`/reservar?guia_id=${profile.id}&guia_nombre=${encodeURIComponent(protectedName)}&codigo=${encodeURIComponent(officialCode)}&servicio_id=${srv.id || ''}&servicio=${encodeURIComponent(srv.titulo)}&precio=${srv.precio_publico || srv.precio || ''}&nivel=${encodeURIComponent(profile.nivel || '')}&tipo=circuito`}
-                              className="btn btn-primary"
-                              style={{ padding: '0.45rem 0.9rem', fontSize: '0.8rem' }}
+                              className="btn btn-primary profile-service-btn"
                             >
                               Solicitar
                             </Link>
@@ -779,14 +803,14 @@ const PerfilGuiaPublico = ({
             )}
 
             {/* GALERÍA DE FOTOS EN TERRENO */}
-            <div className="profile-section-card">
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
-                <h3 className="profile-section-title" style={{ margin: 0 }}>
+            <div className="profile-section-card profile-card-gallery">
+              <div className="profile-section-header-row">
+                <h3 className="profile-section-title">
                   <Camera size={20} /> Galería de Fotos en Terreno
                 </h3>
                 {galleryPhotos.length > 0 && (
-                  <span style={{ fontSize: '0.78rem', color: '#64748b', fontWeight: 600, background: '#f1f5f9', padding: '0.25rem 0.65rem', borderRadius: '12px' }}>
-                    {galleryPhotos.length} {galleryPhotos.length === 1 ? 'foto' : 'fotos'} · Clic para ampliar
+                  <span className="profile-gallery-count-pill">
+                    {galleryPhotos.length} {galleryPhotos.length === 1 ? 'foto' : 'fotos'} · Toca para ampliar
                   </span>
                 )}
               </div>
@@ -815,37 +839,14 @@ const PerfilGuiaPublico = ({
                   ))}
                 </div>
               ) : (
-                <div
-                  style={{
-                    background: '#f8fafc',
-                    border: '1px dashed #cbd5e1',
-                    borderRadius: '12px',
-                    padding: '2rem 1.25rem',
-                    textAlign: 'center',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: '0.5rem',
-                  }}
-                >
-                  <div
-                    style={{
-                      width: '44px',
-                      height: '44px',
-                      borderRadius: '50%',
-                      background: '#e2e8f0',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      color: '#64748b',
-                    }}
-                  >
+                <div className="profile-gallery-empty">
+                  <div className="profile-gallery-empty-icon">
                     <Camera size={22} />
                   </div>
-                  <p style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#334155' }}>
+                  <p className="profile-gallery-empty-title">
                     Sin fotos en terreno
                   </p>
-                  <p style={{ margin: 0, fontSize: '0.84rem', color: '#64748b' }}>
+                  <p className="profile-gallery-empty-desc">
                     Aún no hay fotos disponibles de este guía.
                   </p>
                 </div>
@@ -853,18 +854,20 @@ const PerfilGuiaPublico = ({
             </div>
 
             {/* BITÁCORA EN TERRENO Y COMUNIDAD SOCIAL */}
-            <GuideSocialFeed
-              guiaId={profile.id}
-              guideRecord={profile}
-              canPost={isPreview || isOwner}
-              storeServices={services}
-            />
+            <div className="profile-card-feed">
+              <GuideSocialFeed
+                guiaId={profile.id}
+                guideRecord={profile}
+                canPost={isPreview || isOwner}
+                storeServices={services}
+              />
+            </div>
           </div>
 
           {/* COLUMNA LATERAL DERECHA */}
-          <aside>
+          <aside className="profile-aside-col">
             {/* IDIOMAS CON PITCH DE PRESENTACIÓN */}
-            <div className="profile-section-card">
+            <div className="profile-section-card profile-card-languages">
               <h3 className="profile-section-title">
                 <Globe size={20} /> Idiomas de Guiado
               </h3>
@@ -873,18 +876,18 @@ const PerfilGuiaPublico = ({
                   const flagSrc = getLanguageFlagSrc(item.idioma);
                   return (
                     <div key={idx} className="profile-lang-row">
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <div className="profile-lang-info">
                         {flagSrc && (
                           <img
                             src={flagSrc}
                             alt={item.idioma}
-                            style={{ width: '24px', height: '16px', objectFit: 'cover', borderRadius: '3px', border: '1px solid #e2e8f0' }}
+                            className="profile-lang-flag"
                           />
                         )}
-                        <div>
-                          <strong style={{ color: '#1e293b', fontSize: '0.9rem', display: 'block' }}>{item.idioma}</strong>
+                        <div className="profile-lang-text">
+                          <strong className="profile-lang-name">{item.idioma}</strong>
                           {item.nivel && (
-                            <span style={{ fontSize: '0.74rem', fontWeight: 600, color: 'var(--c-primary)' }}>
+                            <span className="profile-lang-level">
                               {item.nivel}
                             </span>
                           )}
@@ -893,12 +896,7 @@ const PerfilGuiaPublico = ({
 
                       <button
                         type="button"
-                        className="profile-lang-pitch-btn"
-                        style={
-                          item.hasAudio
-                            ? undefined
-                            : { opacity: 0.65, background: '#64748b' }
-                        }
+                        className={`profile-lang-pitch-btn${item.hasAudio ? '' : ' is-unavailable'}`}
                         onClick={() =>
                           setActivePitchModal({
                             ...item,
@@ -926,63 +924,62 @@ const PerfilGuiaPublico = ({
                     </div>
                   );
                 }) : (
-                  <p style={{ color: '#64748b', margin: 0, fontSize: '0.88rem' }}>
+                  <p className="profile-empty-note">
                     Sin idiomas registrados por este guía aún.
                   </p>
                 )}
               </div>
-              <div style={{ marginTop: '12px', padding: '8px 10px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <CheckCircle size={15} color="#16a34a" style={{ flexShrink: 0 }} />
-                <span style={{ fontSize: '0.76rem', color: '#475569', lineHeight: 1.3 }}>
+              <div className="profile-pitch-audit-note">
+                <CheckCircle size={15} color="#16a34a" className="profile-pitch-audit-icon" />
+                <span>
                   Pitches orales auditados por Guía a la Carta para validar acento y fluidez en terreno.
                 </span>
               </div>
             </div>
 
             {/* MODALIDADES Y EQUIPAMIENTO */}
-            <div className="profile-section-card">
+            <div className="profile-section-card profile-card-modalities">
               <h3 className="profile-section-title">
                 <ShieldCheck size={20} /> Modalidades y Equipamiento
               </h3>
-              <p style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b', margin: '0 0 0.5rem', textTransform: 'uppercase' }}>
+              <p className="profile-subheading">
                 Modalidades Operativas
               </p>
               {modalidadesList.length > 0 ? (
-                <div className="profile-chips-wrap" style={{ marginBottom: '1.25rem' }}>
+                <div className="profile-chips-wrap profile-chips-spaced">
                   {modalidadesList.map((mod, idx) => (
-                    <span key={idx} className="profile-specialty-chip" style={{ fontSize: '0.78rem' }}>
+                    <span key={idx} className="profile-specialty-chip profile-specialty-chip-sm">
                       <Clock size={13} /> {mod}
                     </span>
                   ))}
                 </div>
               ) : (
-                <p style={{ color: '#64748b', margin: '0 0 1.25rem', fontSize: '0.86rem' }}>
+                <p className="profile-empty-note profile-empty-note-spaced">
                   Sin modalidades operativas registradas aún.
                 </p>
               )}
 
-              <p style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b', margin: '0 0 0.5rem', textTransform: 'uppercase' }}>
+              <p className="profile-subheading">
                 Respaldo y Equipamiento Verificado
               </p>
               {equipamientoList.length > 0 ? (
-                <ul style={{ margin: 0, paddingLeft: '1.15rem', fontSize: '0.86rem', color: '#334155', lineHeight: 1.7 }}>
+                <ul className="profile-equipment-list">
                   {equipamientoList.map((eq, idx) => (
                     <li key={idx}>{eq}</li>
                   ))}
                 </ul>
               ) : (
-                <p style={{ color: '#64748b', margin: 0, fontSize: '0.86rem' }}>
+                <p className="profile-empty-note">
                   Sin equipamiento registrado aún.
                 </p>
               )}
             </div>
 
             {!isPreview && (
-              <div style={{ marginTop: '0.5rem' }}>
+              <div className="profile-b2b-cta-wrap">
                 <Link
                   to="/portal-b2b"
-                  className="profile-btn-secondary"
-                  style={{ width: '100%', textDecoration: 'none', textAlign: 'center', display: 'flex' }}
+                  className="profile-btn-secondary profile-b2b-cta-btn"
                 >
                   Ir al Portal Empresas B2B
                 </Link>
@@ -995,30 +992,11 @@ const PerfilGuiaPublico = ({
       {/* MODAL DE CREDENCIAL OFICIAL DESCARGABLE */}
       {showCredentialModal && (
         <div
-          className="portal-modal-overlay"
+          className="profile-credential-modal-overlay"
           onClick={() => setShowCredentialModal(false)}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(10, 59, 49, 0.75)',
-            backdropFilter: 'blur(6px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 10000,
-            padding: '1rem',
-          }}
         >
           <div
-            className="portal-modal-box"
-            style={{
-              maxWidth: '460px',
-              width: '100%',
-              padding: 0,
-              background: 'transparent',
-              boxShadow: 'none',
-              border: 'none',
-            }}
+            className="profile-credential-modal-box"
             onClick={(e) => e.stopPropagation()}
           >
             <GuideCredential
@@ -1046,116 +1024,85 @@ const PerfilGuiaPublico = ({
       {/* MODAL DE PITCH DE AUDIO / VIDEO POR IDIOMA */}
       {activePitchModal && (
         <div
-          className="portal-modal-overlay"
+          className="profile-pitch-modal-overlay"
           onClick={() => setActivePitchModal(null)}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(10, 25, 20, 0.75)',
-            backdropFilter: 'blur(5px)',
-            zIndex: 99999,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '1rem',
-          }}
         >
           <div
-            className="portal-modal-box"
+            className="profile-pitch-modal-box"
             onClick={(e) => e.stopPropagation()}
-            style={{
-              maxWidth: '460px',
-              width: '100%',
-              background: '#ffffff',
-              borderRadius: '16px',
-              padding: '1.5rem',
-              boxShadow: '0 20px 45px rgba(0,0,0,0.3)',
-              position: 'relative',
-            }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
-              <div>
-                <span style={{ fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#0E5B4C', fontWeight: 700 }}>
+            <div className="profile-pitch-modal-header">
+              <div className="profile-pitch-modal-title-wrap">
+                <span className="profile-pitch-modal-eyebrow">
                   Pitch de Presentación Oral
                 </span>
-                <h3 style={{ margin: '4px 0 0', color: '#1e293b', fontSize: '1.25rem' }}>
+                <h3 className="profile-pitch-modal-title">
                   {activePitchModal.idioma} · {activePitchModal.nivel}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setActivePitchModal(null)}
-                style={{
-                  background: '#f1f5f9',
-                  border: 'none',
-                  borderRadius: '50%',
-                  width: '32px',
-                  height: '32px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#64748b',
-                }}
+                className="profile-pitch-modal-close"
+                aria-label="Cerrar reproductor"
               >
-                ✕
+                <X size={18} />
               </button>
             </div>
 
             {activePitchModal.hasAudio && activePitchModal.pitch_url ? (
               <>
-                <p style={{ fontSize: '0.86rem', color: '#475569', marginTop: 0, marginBottom: '1.25rem', lineHeight: 1.5 }}>
+                <p className="profile-pitch-modal-desc">
                   Grabación oficial de <strong>{activePitchModal.guiaNombre || 'el guía'}</strong> para validar pronunciación, dicción y vocabulario turístico en <strong>{activePitchModal.idioma}</strong>.
                 </p>
 
-                <div style={{ background: '#0a3b31', borderRadius: '12px', padding: '1.25rem', textAlign: 'center', marginBottom: '1.25rem', color: '#fff' }}>
+                <div className="profile-pitch-player-box">
                   {activePitchModal.pitch_tipo === 'video' ? (
                     <video
                       controls
                       autoPlay
                       src={activePitchModal.pitch_url}
-                      style={{ width: '100%', maxHeight: '260px', borderRadius: '8px', background: '#000' }}
+                      className="profile-pitch-video"
                     />
                   ) : (
                     <div>
-                      <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: 'rgba(255,255,255,0.15)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px' }}>
+                      <div className="profile-pitch-audio-icon">
                         <Volume2 size={28} color="#9FC05A" />
                       </div>
-                      <p style={{ margin: '0 0 12px', fontSize: '0.88rem', color: 'rgba(255,255,255,0.9)' }}>
+                      <p className="profile-pitch-audio-label">
                         Reproduciendo pitch en <strong>{activePitchModal.idioma}</strong>
                       </p>
                       <audio
                         controls
                         autoPlay
                         src={activePitchModal.pitch_url}
-                        style={{ width: '100%' }}
+                        className="profile-pitch-audio"
                       />
                     </div>
                   )}
                 </div>
               </>
             ) : (
-              <div style={{ background: '#f8fafc', borderRadius: '12px', padding: '1.5rem 1.25rem', textAlign: 'center', marginBottom: '1.25rem', border: '1px solid #e2e8f0' }}>
-                <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: '#e2e8f0', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px' }}>
+              <div className="profile-pitch-empty-box">
+                <div className="profile-pitch-empty-icon">
                   <VolumeX size={28} color="#64748b" />
                 </div>
-                <p style={{ margin: 0, fontSize: '0.95rem', fontWeight: 600, color: '#334155', lineHeight: 1.5 }}>
+                <p className="profile-pitch-empty-text">
                   Aún no se encuentra disponible audio o video para este guía.
                 </p>
               </div>
             )}
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 12px', background: '#f0fdf4', borderRadius: '8px', border: '1px solid #bbf7d0', marginBottom: '1.25rem' }}>
-              <ShieldCheck size={18} color="#16a34a" style={{ flexShrink: 0 }} />
-              <span style={{ fontSize: '0.8rem', color: '#166534', lineHeight: 1.4 }}>
+            <div className="profile-pitch-seal-note">
+              <ShieldCheck size={18} color="#16a34a" className="profile-pitch-seal-icon" />
+              <span>
                 <strong>Estándar Sello Guía a la Carta:</strong> Este audio o video respalda la verificación de guías bilingües.
               </span>
             </div>
 
             <button
               type="button"
-              className="btn btn-primary"
-              style={{ width: '100%' }}
+              className="btn btn-primary profile-pitch-done-btn"
               onClick={() => setActivePitchModal(null)}
             >
               Cerrar Reproductor
@@ -1167,70 +1114,35 @@ const PerfilGuiaPublico = ({
       {/* LIGHTBOX / MODAL DE FOTO EN TAMAÑO COMPLETO */}
       {activePhotoIndex !== null && galleryPhotos[activePhotoIndex] && (
         <div
-          className="portal-modal-overlay"
+          className="profile-lightbox-overlay"
           onClick={() => setActivePhotoIndex(null)}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(5, 20, 15, 0.92)',
-            backdropFilter: 'blur(8px)',
-            zIndex: 99999,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '1.25rem',
-          }}
+          onTouchStart={handleLightboxTouchStart}
+          onTouchEnd={handleLightboxTouchEnd}
         >
-          <div
-            style={{
-              position: 'relative',
-              maxWidth: '960px',
-              width: '100%',
-              maxHeight: '90vh',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
+          {/* Botón cerrar fijo arriba a la derecha con safe-area */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setActivePhotoIndex(null);
             }}
+            className="profile-lightbox-close"
+            title="Cerrar (Esc)"
+            aria-label="Cerrar galería"
+          >
+            <X size={22} />
+          </button>
+
+          <div
+            className="profile-lightbox-content"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Botón cerrar */}
-            <button
-              type="button"
-              onClick={() => setActivePhotoIndex(null)}
-              style={{
-                position: 'absolute',
-                top: '-46px',
-                right: '0',
-                background: 'rgba(255, 255, 255, 0.18)',
-                border: 'none',
-                color: '#fff',
-                width: '40px',
-                height: '40px',
-                borderRadius: '50%',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                transition: 'background 0.2s',
-              }}
-              title="Cerrar (Esc)"
-            >
-              <X size={22} />
-            </button>
-
             {/* Imagen principal */}
-            <div style={{ position: 'relative', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div className="profile-lightbox-stage">
               <img
                 src={galleryPhotos[activePhotoIndex]}
                 alt={`Registro en terreno ${activePhotoIndex + 1}`}
-                style={{
-                  maxWidth: '100%',
-                  maxHeight: '74vh',
-                  objectFit: 'contain',
-                  borderRadius: '12px',
-                  boxShadow: '0 25px 50px rgba(0,0,0,0.5)',
-                }}
+                className="profile-lightbox-img"
               />
 
               {/* Botón anterior */}
@@ -1241,23 +1153,9 @@ const PerfilGuiaPublico = ({
                     e.stopPropagation();
                     setActivePhotoIndex((prev) => (prev > 0 ? prev - 1 : galleryPhotos.length - 1));
                   }}
-                  style={{
-                    position: 'absolute',
-                    left: '12px',
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    background: 'rgba(0, 0, 0, 0.6)',
-                    border: '1px solid rgba(255,255,255,0.25)',
-                    color: '#fff',
-                    width: '44px',
-                    height: '44px',
-                    borderRadius: '50%',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
+                  className="profile-lightbox-nav prev"
                   title="Foto anterior (←)"
+                  aria-label="Foto anterior"
                 >
                   <ChevronLeft size={24} />
                 </button>
@@ -1271,23 +1169,9 @@ const PerfilGuiaPublico = ({
                     e.stopPropagation();
                     setActivePhotoIndex((prev) => (prev < galleryPhotos.length - 1 ? prev + 1 : 0));
                   }}
-                  style={{
-                    position: 'absolute',
-                    right: '12px',
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    background: 'rgba(0, 0, 0, 0.6)',
-                    border: '1px solid rgba(255,255,255,0.25)',
-                    color: '#fff',
-                    width: '44px',
-                    height: '44px',
-                    borderRadius: '50%',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
+                  className="profile-lightbox-nav next"
                   title="Foto siguiente (→)"
+                  aria-label="Foto siguiente"
                 >
                   <ChevronRight size={24} />
                 </button>
@@ -1295,8 +1179,8 @@ const PerfilGuiaPublico = ({
             </div>
 
             {/* Pie de foto / Indicador */}
-            <div style={{ marginTop: '14px', color: '#e2e8f0', fontSize: '0.9rem', fontWeight: 600, display: 'flex', gap: '8px', alignItems: 'center' }}>
-              <Camera size={16} color="var(--c-primary)" />
+            <div className="profile-lightbox-caption">
+              <Camera size={16} color="#9FC05A" />
               <span>
                 Registro fotográfico en terreno · {activePhotoIndex + 1} de {galleryPhotos.length}
               </span>
@@ -1306,45 +1190,47 @@ const PerfilGuiaPublico = ({
       )}
 
       {/* BARRA FLOTANTE FIJA INFERIOR PARA DISPOSITIVOS MÓVILES */}
-      <div className="profile-mobile-sticky-dock">
-        <div className="dock-guide-info">
-          <img
-            src={avatarUrl}
-            alt={protectedName}
-            className="dock-avatar"
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = '/logo.webp';
-            }}
-          />
-          <div className="dock-text">
-            <span className="dock-name">{protectedName}</span>
-            <span className="dock-level">{levelLabel}</span>
+      {!isPreview && (
+        <div className="profile-mobile-sticky-dock">
+          <div className="dock-guide-info">
+            <img
+              src={avatarUrl}
+              alt={protectedName}
+              className="dock-avatar"
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = '/logo.webp';
+              }}
+            />
+            <div className="dock-text">
+              <span className="dock-name">{protectedName}</span>
+              <span className="dock-level">{levelLabel}</span>
+            </div>
+          </div>
+
+          <div className="dock-actions">
+            <button
+              type="button"
+              className="dock-btn-secondary"
+              onClick={() => setShowCredentialModal(true)}
+              title="Ver Credencial Oficial"
+            >
+              <ShieldCheck size={15} /> <span>Credencial</span>
+            </button>
+            <button
+              type="button"
+              className="dock-btn-primary"
+              onClick={() =>
+                navigate(
+                  `/reservar?guia_id=${profile.id}&guia_nombre=${encodeURIComponent(protectedName)}&codigo=${encodeURIComponent(officialCode)}&nivel=${encodeURIComponent(profile.nivel || '')}&tipo=guiado`
+                )
+              }
+            >
+              <Calendar size={15} /> <span>Solicitar</span>
+            </button>
           </div>
         </div>
-
-        <div className="dock-actions">
-          <button
-            type="button"
-            className="dock-btn-secondary"
-            onClick={() => setShowCredentialModal(true)}
-            title="Ver Credencial Oficial"
-          >
-            <ShieldCheck size={15} /> Credencial
-          </button>
-          <button
-            type="button"
-            className="dock-btn-primary"
-            onClick={() =>
-              navigate(
-                `/reservar?guia_id=${profile.id}&guia_nombre=${encodeURIComponent(protectedName)}&codigo=${encodeURIComponent(officialCode)}&nivel=${encodeURIComponent(profile.nivel || '')}&tipo=guiado`
-              )
-            }
-          >
-            <Calendar size={15} /> Solicitar
-          </button>
-        </div>
-      </div>
+      )}
     </div>
   );
 };

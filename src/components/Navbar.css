@@ -48,6 +48,13 @@
 .mobile-toggle {
   display: none; background: none; border: none;
   color: var(--c-text-invert); cursor: pointer;
+  min-width: 44px; min-height: 44px;
+  align-items: center; justify-content: center;
+  padding: 0;
+}
+
+.navbar-backdrop {
+  display: none;
 }
 
 /* Nav links container */
@@ -149,7 +156,19 @@
 
 /* ===== RESPONSIVE / MOBILE ===== */
 @media (max-width: 1200px) {
-  .mobile-toggle { display: block; }
+  .mobile-toggle {
+    display: inline-flex;
+    position: relative;
+    z-index: 1002;
+  }
+
+  .navbar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: var(--z-nav, 1000);
+  }
 
   .navbar-nav {
     position: fixed; top: 0; right: -100%; width: 85%; max-width: 360px;
@@ -158,12 +177,13 @@
     min-height: 100vh;
     background-color: var(--c-primary-dark);
     flex-direction: column; align-items: flex-start;
-    padding: var(--s-10) var(--s-4) var(--s-5);
+    padding: calc(var(--s-10) + var(--safe-top)) var(--s-4) calc(var(--s-5) + var(--safe-bottom));
     gap: 0;
     transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     box-shadow: -10px 0 30px rgba(0,0,0,0.3);
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+    z-index: var(--z-nav-drawer, 1001);
   }
   .navbar-nav.active { right: 0; }
 
@@ -203,8 +223,16 @@
     width: 100%;
     display: flex;
     justify-content: space-between;
+    align-items: center;
+    min-height: 44px;
     padding: 0;
     border: none;
+  }
+
+  .navbar-nav > .nav-link {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
   }
 
   .nav-dropdown-menu {
@@ -232,20 +260,30 @@
   }
   
   .dropdown-item { 
-    color: rgba(255,255,255,0.7); 
+    color: rgba(255,255,255,0.82); 
     border-left-color: transparent; 
     padding: var(--s-2) var(--s-3);
-    white-space: nowrap;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    white-space: normal;
   }
   .dropdown-item:hover { background: transparent; color: var(--c-accent); }
 
   .nav-cta {
     margin-top: var(--s-3); text-align: center;
-    display: block; width: 100%;
+    display: flex; justify-content: center; width: 100%;
+    min-height: 44px;
   }
 }
 
-@media (min-width: 1101px) {
+@media (min-width: 1201px) and (max-width: 1360px) {
+  .navbar-nav { gap: 0.4rem; }
+  .nav-link { font-size: 0.8rem; padding: 4px 4px; }
+  .nav-cta { padding: 6px 11px !important; }
+}
+
+@media (min-width: 1201px) {
   .nav-dropdown:hover .nav-dropdown-menu {
     opacity: 1; visibility: visible;
     transform: translateX(-50%) translateY(0);

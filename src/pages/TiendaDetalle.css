@@ -245,6 +245,27 @@
   .tienda-detalle-layout {
     grid-template-columns: 1fr;
   }
+  .tienda-booking-sidebar {
+    position: static;
+    top: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .tienda-wamani-hero {
+    padding: calc(var(--nav-height, 74px) + 2rem) 0 3.5rem;
+  }
+  .tienda-premium-card {
+    padding: 1.25rem;
+    border-radius: 16px;
+  }
+  .tienda-sidebar-booking-box {
+    padding: 1.4rem 1.25rem;
+  }
+  .tienda-trust-banner {
+    flex-direction: column;
+    padding: 1.25rem;
+  }
 }
 
 .tienda-detalle-main {

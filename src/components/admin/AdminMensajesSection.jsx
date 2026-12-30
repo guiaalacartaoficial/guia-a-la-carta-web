@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  ArrowLeft,
   MessageCircle,
   Plus,
   Bell,
@@ -554,16 +555,10 @@ const AdminMensajesSection = React.memo(function AdminMensajesSection(props) {
       </div>
 
       {/* SPLIT VIEW: BANDEJA DE SALAS + CONVERSACIÓN ACTIVA */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(330px, 1fr))',
-          gap: '1.1rem',
-          alignItems: 'start',
-        }}
-      >
+      <div className={`adm-chat-split ${activeChatObj ? 'has-active-chat' : ''}`}>
         {/* COLUMNA IZQUIERDA: BANDEJA DE CONVERSACIONES */}
         <div
+          className="adm-chat-list-pane"
           style={{
             background: 'var(--panel-bg, #fff)',
             border: '1px solid var(--border-color, #e2e8f0)',
@@ -706,7 +701,16 @@ const AdminMensajesSection = React.memo(function AdminMensajesSection(props) {
         </div>
 
         {/* COLUMNA DERECHA: VISOR EN VIVO + RESPUESTAS RÁPIDAS */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', minWidth: 0 }}>
+        <div className="adm-chat-thread-pane" style={{ display: 'flex', flexDirection: 'column', gap: '10px', minWidth: 0 }}>
+          {activeChatObj && (
+            <button
+              type="button"
+              className="adm-chat-back-btn"
+              onClick={() => setAdminActiveChatId(null)}
+            >
+              <ArrowLeft size={15} /> Volver a conversaciones
+            </button>
+          )}
           {activeChatObj && activeChatMeta ? (
             <>
               {/* BARRA DE RESPUESTAS RÁPIDAS 1-CLIC Y ACCESO DIRECTO A FICHA */}

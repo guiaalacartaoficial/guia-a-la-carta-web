@@ -324,7 +324,7 @@ const GuideSocialFeed = ({
 
           <div className="feed-create-field">
             <label>Fotos de la Expedición (URLs de imagen)</label>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '8px' }}>
+            <div className="feed-photos-inputs-grid">
               {postPhotos.map((url, idx) => (
                 <input
                   key={idx}
@@ -341,7 +341,7 @@ const GuideSocialFeed = ({
             </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '1rem' }}>
+          <div className="feed-create-actions-row">
             <button
               type="button"
               className="btn btn-outline"
@@ -351,9 +351,8 @@ const GuideSocialFeed = ({
             </button>
             <button
               type="submit"
-              className="btn btn-primary"
+              className="btn btn-primary feed-submit-post-btn"
               disabled={submittingPost}
-              style={{ background: '#0E5B4C' }}
             >
               {submittingPost ? 'Publicando...' : 'Publicar en mi Perfil'}
             </button>
@@ -363,41 +362,18 @@ const GuideSocialFeed = ({
 
       {/* STREAM DE PUBLICACIONES */}
       {loading ? (
-        <p style={{ textAlign: 'center', color: '#64748b', padding: '2rem' }}>
+        <p className="feed-loading-text">
           Cargando bitácora en terreno...
         </p>
       ) : posts.length === 0 ? (
-        <div
-          style={{
-            background: '#f8fafc',
-            border: '1px dashed #cbd5e1',
-            borderRadius: '12px',
-            padding: '2.25rem 1.25rem',
-            textAlign: 'center',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: '0.5rem',
-          }}
-        >
-          <div
-            style={{
-              width: '46px',
-              height: '46px',
-              borderRadius: '50%',
-              background: '#e2e8f0',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#64748b',
-            }}
-          >
+        <div className="feed-empty-state">
+          <div className="feed-empty-icon">
             <Compass size={22} />
           </div>
-          <p style={{ margin: 0, fontSize: '0.96rem', fontWeight: 700, color: '#334155' }}>
+          <p className="feed-empty-title">
             Aún no hay publicaciones ni servicios registrados
           </p>
-          <p style={{ margin: 0, fontSize: '0.84rem', color: '#64748b', maxWidth: '420px', lineHeight: 1.45 }}>
+          <p className="feed-empty-desc">
             Este guía todavía no ha publicado relatos en su bitácora ni tiene actividades en terreno publicadas.
           </p>
         </div>
@@ -538,11 +514,10 @@ const GuideSocialFeed = ({
 
                   <button
                     type="button"
-                    className="feed-action-btn"
-                    style={{ marginLeft: 'auto' }}
+                    className="feed-action-btn feed-action-share"
                     onClick={() => handleShare(post)}
                   >
-                    <Share2 size={16} /> Compartir
+                    <Share2 size={16} /> <span>Compartir</span>
                   </button>
                 </div>
 
@@ -551,16 +526,16 @@ const GuideSocialFeed = ({
                   <div className="feed-comments-container">
                     <div className="feed-comments-list">
                       {loadingComments ? (
-                        <p style={{ fontSize: '0.82rem', color: '#64748b' }}>Cargando comentarios...</p>
+                        <p className="feed-comments-note">Cargando comentarios...</p>
                       ) : comments.length === 0 ? (
-                        <p style={{ fontSize: '0.82rem', color: '#64748b', fontStyle: 'italic' }}>
+                        <p className="feed-comments-note is-italic">
                           Sé el primero en dejar un comentario o felicitación a este servicio.
                         </p>
                       ) : (
                         comments.map((comm) => (
                           <div key={comm.id} className="feed-comment-bubble">
                             <div className="feed-comment-header">
-                              <strong style={{ fontSize: '0.85rem', color: '#0f172a' }}>
+                              <strong className="feed-comment-author-name">
                                 {comm.autor_nombre}
                               </strong>
                               <span className={`feed-comment-author-badge ${comm.autor_tipo || 'anonimo'}`}>
@@ -622,8 +597,8 @@ const GuideSocialFeed = ({
                           className="feed-comment-submit-btn"
                           disabled={submittingComment}
                         >
-                          <Send size={12} style={{ verticalAlign: 'middle', marginRight: '4px' }} />
-                          {submittingComment ? 'Publicando...' : 'Comentar'}
+                          <Send size={13} />
+                          <span>{submittingComment ? 'Publicando...' : 'Comentar'}</span>
                         </button>
                       </div>
                     </form>

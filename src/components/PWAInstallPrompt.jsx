@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import analyticsService from '../services/analyticsService';
 import './PWAInstallPrompt.css';
 
@@ -9,6 +10,8 @@ import './PWAInstallPrompt.css';
 export default function PWAInstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [isVisible, setIsVisible] = useState(false);
+  const location = useLocation();
+  const isGuideProfile = location.pathname.startsWith('/guias/') && location.pathname !== '/guias';
 
   useEffect(() => {
     // 1. Verificar si ya corre en modo standalone / instalada
@@ -66,7 +69,10 @@ export default function PWAInstallPrompt() {
   if (!isVisible) return null;
 
   return (
-    <aside className="pwa-install-banner" aria-label="Instalar aplicación móvil">
+    <aside
+      className={`pwa-install-banner ${isGuideProfile ? 'pwa-offset-dock' : ''}`}
+      aria-label="Instalar aplicación móvil"
+    >
       <div className="pwa-icon-wrapper">
         <img src="/logo.webp" alt="Guía a la Carta Logo" width="36" height="36" />
       </div>

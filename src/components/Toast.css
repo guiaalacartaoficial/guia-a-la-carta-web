@@ -4,9 +4,9 @@
 
 .toast-container {
   position: fixed;
-  bottom: 2rem;
-  right: 2rem;
-  z-index: 99999;
+  bottom: calc(2rem + var(--safe-bottom));
+  right: calc(2rem + var(--safe-right));
+  z-index: var(--z-toast, 99999);
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -99,6 +99,11 @@
   flex-shrink: 0;
   margin-top: 1px;
   line-height: 1;
+  min-width: 32px;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .toast-close:hover { opacity: 1; }
 
@@ -143,9 +148,9 @@
 
 @media (max-width: 600px) {
   .toast-container {
-    bottom: 1rem;
-    right: 1rem;
-    left: 1rem;
+    bottom: calc(1rem + var(--safe-bottom) + var(--mobile-dock-offset, 0px));
+    right: var(--container-px);
+    left: var(--container-px);
   }
   .toast {
     min-width: unset;

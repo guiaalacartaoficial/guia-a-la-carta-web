@@ -1326,7 +1326,7 @@
 /* Edit and Creation Form Grid Spacing */
 .edit-form-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
   gap: 20px 30px;
   align-items: end;
   width: 100%;
@@ -1392,6 +1392,8 @@
   border: 1px solid var(--border);
   box-shadow: var(--shadow-sm);
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
   width: 100%;
 }
 .pro-table thead th, .pro-table td {
@@ -2747,4 +2749,292 @@
 .admin-dashboard-pro.dark [style^="color: rgb(109, 40, 217)"],
 .admin-dashboard-pro.dark [style*=" color: rgb(109, 40, 217)"] {
   color: #ddd6fe !important;
+}
+
+/* ============================================================================
+   SISTEMA RESPONSIVE ADMIN (adm-*) · 320px–1280px
+   ============================================================================ */
+.adm-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 1rem;
+  min-width: 0;
+}
+
+.adm-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 1rem;
+  min-width: 0;
+}
+
+.adm-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.adm-grid-auto {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 1rem;
+  min-width: 0;
+}
+
+.adm-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.adm-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.adm-tabs-scroll {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  max-width: 100%;
+}
+
+.adm-tabs-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Modales responsivos */
+.adm-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 1200;
+  overflow-y: auto;
+}
+
+.adm-modal {
+  width: min(100%, 720px);
+  max-height: 90dvh;
+  overflow-y: auto;
+  border-radius: 18px;
+  background: var(--panel-bg, #ffffff);
+  color: var(--text-main, #0f172a);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.adm-modal--sm {
+  width: min(100%, 480px);
+}
+
+.adm-modal--md {
+  width: min(100%, 640px);
+}
+
+.adm-modal--lg {
+  width: min(100%, 840px);
+}
+
+.adm-modal--xl {
+  width: min(100%, 960px);
+}
+
+.adm-modal-header {
+  padding: 1.1rem 1.35rem;
+  border-bottom: 1px solid var(--border, #e2e8f0);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  position: sticky;
+  top: 0;
+  background: inherit;
+  z-index: 3;
+}
+
+.adm-modal-body {
+  padding: 1.25rem 1.35rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.adm-modal-footer {
+  padding: 0.9rem 1.35rem;
+  border-top: 1px solid var(--border, #e2e8f0);
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  position: sticky;
+  bottom: 0;
+  background: inherit;
+  z-index: 3;
+}
+
+/* Split pane Mensajes */
+.adm-chat-split {
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.adm-chat-list-pane,
+.adm-chat-thread-pane {
+  min-width: 0;
+}
+
+.adm-chat-back-btn {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border, #cbd5e1);
+  background: var(--admin-bg, #f8fafc);
+  color: var(--text-main, #0f172a);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .adm-chat-split {
+    grid-template-columns: 1fr;
+  }
+  .adm-chat-split.has-active-chat .adm-chat-list-pane {
+    display: none;
+  }
+  .adm-chat-split:not(.has-active-chat) .adm-chat-thread-pane {
+    display: none;
+  }
+  .adm-chat-back-btn {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 1024px) {
+  .admin-viewport-content {
+    padding: 20px 18px;
+    gap: 20px;
+  }
+  .admin-top-bar {
+    padding: 12px 18px;
+    height: auto;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-content-panel {
+    padding: 1rem;
+    border-radius: 14px;
+  }
+  .admin-header-panel {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  .admin-controls-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .admin-search-box {
+    max-width: 100% !important;
+    width: 100%;
+  }
+  .admin-subtabs-bar,
+  .subtabs-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .admin-subtabs-bar::-webkit-scrollbar,
+  .subtabs-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .admin-subtab-btn,
+  .subtab-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .status-summary-bar {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 0.45rem;
+    padding-bottom: 4px;
+    max-width: 100%;
+    scrollbar-width: none;
+  }
+  .status-summary-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .summary-filter-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .pro-table {
+    min-width: 620px;
+  }
+  .pro-table thead th,
+  .pro-table td {
+    padding: 10px 11px;
+  }
+  .edit-form-grid {
+    gap: 14px;
+  }
+  .edit-actions {
+    flex-wrap: wrap;
+    justify-content: stretch;
+  }
+  .edit-actions > button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .admin-dashboard-pro input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  .admin-dashboard-pro select,
+  .admin-dashboard-pro textarea {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 560px) {
+  .adm-modal-backdrop {
+    padding: 0.35rem;
+    align-items: flex-end;
+  }
+  .adm-modal {
+    width: 100%;
+    max-height: 94dvh;
+    border-radius: 16px;
+  }
+  .adm-modal-header,
+  .adm-modal-body,
+  .adm-modal-footer {
+    padding: 0.9rem 1rem;
+  }
+  .adm-modal-footer > button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
 }

@@ -388,7 +388,7 @@ const GuiaBolsaTurnosSection = ({
                     <div
                       style={{
                         display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))',
                         gap: '0.75rem',
                         background: '#f8fafc',
                         border: '1px solid #f1f5f9',
@@ -510,29 +510,8 @@ const GuiaBolsaTurnosSection = ({
 
       {/* MODAL DE POSTULACIÓN A SERVICIO B2B */}
       {b2bApplyModalShift && (
-        <div
-          className="portal-modal-overlay"
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(0,0,0,0.55)',
-            zIndex: 9000,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '1rem',
-          }}
-        >
-          <div
-            style={{
-              background: 'white',
-              borderRadius: '16px',
-              maxWidth: '560px',
-              width: '100%',
-              padding: '2rem',
-              boxShadow: '0 20px 40px rgba(0,0,0,0.2)',
-            }}
-          >
+        <div className="portal-modal-overlay disp-modal-overlay">
+          <div className="disp-modal-card">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
               <div>
                 <span

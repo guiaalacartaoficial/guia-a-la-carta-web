@@ -9,7 +9,7 @@
   display: grid;
   grid-template-columns: 2fr 1fr 1fr 1.5fr;
   gap: var(--s-6);
-  padding: var(--s-8) 0;
+  padding: var(--s-8) var(--container-px);
 }
 
 /* Marca */
@@ -63,21 +63,23 @@
 .footer-contact li {
   display: flex; align-items: center; gap: var(--s-2);
   margin-bottom: var(--s-3); font-size: 0.9rem; color: #E2E8F0;
+  min-width: 0; word-break: break-word;
 }
 .footer-contact li svg { color: var(--c-accent); flex-shrink: 0; }
 
 /* Bottom */
 .footer-bottom {
-  text-align: center; padding: var(--s-4);
+  text-align: center; padding: var(--s-4) var(--container-px) calc(var(--s-4) + var(--safe-bottom));
   border-top: 1px solid rgba(255,255,255,0.08);
   color: #CBD5E1; font-size: 0.8rem;
 }
 
 /* Responsive */
 @media (max-width: 900px) {
-  .footer-main { grid-template-columns: 1fr 1fr; padding: var(--s-8) 1.5rem; }
+  .footer-main { grid-template-columns: 1fr 1fr; padding: var(--s-8) var(--container-px); }
   .footer-brand { grid-column: 1 / -1; }
 }
 @media (max-width: 600px) {
-  .footer-main { grid-template-columns: 1fr; gap: var(--s-5); padding: var(--s-6) 1.5rem; }
+  .footer-main { grid-template-columns: 1fr; gap: var(--s-5); padding: var(--s-6) var(--container-px); }
+  .footer-links a { min-height: 40px; }
 }

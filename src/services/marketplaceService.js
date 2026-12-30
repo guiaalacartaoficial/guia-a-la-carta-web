@@ -764,8 +764,142 @@ export async function cancelSolicitud(id, { actor = 'Solicitante', motivo = '' }
 }
 
 // ----------------------------------------------------------------------------
-// Administración: asignar / reasignar / forzar
+// Administración: crear solicitud para empresa registrada + asignar / reasignar
 // ----------------------------------------------------------------------------
+
+/**
+ * Permite a Administración agendar y crear una solicitud directamente a nombre
+ * de una empresa B2B registrada, con opción de asignar un guía de forma manual
+ * e inmediata (confirmada), enviarla al guía para aceptación, o dejarla escalada.
+ *
+ * @param {object} data Campos de la solicitud (tipo_servicio, servicio_titulo, fecha_inicio, fecha_fin, hora_citacion, punto_encuentro, region, pax, idioma, nivel_guia, precio_dia, briefing, contacto_nombre, email, telefono, rut)
+ * @param {{ empresa: object, guide?: object|null, modoAsignacion?: 'manual_confirmada'|'solicitar_guia'|'sin_guia', actor?: string }} options
+ */
+export async function adminCreateCompanySolicitud(
+  data,
+  { empresa, guide = null, modoAsignacion = 'manual_confirmada', actor = 'Administración' } = {}
+) {
+  if (!empresa?.id) throw new Error('Debes seleccionar una empresa registrada.');
+
+  const cfg = getMarketplaceConfig();
+  const tipo = getTipoServicio(data.tipo_servicio || 'guiado');
+  const fechas = buildDateRange(data.fecha_inicio, data.fecha_fin);
+  if (fechas.length === 0) throw new Error('Debes indicar al menos una fecha de servicio.');
+
+  const nivelFinal = String(data.nivel_guia || guide?.nivel || 'full').toLowerCase();
+  const precioDia =
+    Number(data.precio_dia) > 0
+      ? Number(data.precio_dia)
+      : getDailyPublicPrice({
+          tipo: tipo.id,
+          nivel: nivelFinal,
+          precioServicio: data.precio_servicio,
+        });
+  const precio = computePricing({ precioDia, dias: fechas.length });
+  const slaHoras = tipo.urgente ? cfg.sla_horas_sos : cfg.sla_horas_aceptacion;
+
+  const hasGuide = Boolean(guide?.id) && modoAsignacion !== 'sin_guia';
+
+  const sol = {
+    id: newSolicitudId(),
+    created_at: nowISO(),
+    updated_at: nowISO(),
+    tipo_servicio: tipo.id,
+    modo_cobro: 'semanal',
+    solicitante_tipo: 'empresa_registrada',
+    origen_admin: true,
+    empresa_id: empresa.id,
+    empresa_nombre: empresa.nombre_empresa || data.empresa || 'Empresa B2B',
+    contacto_nombre: data.contacto_nombre || empresa.contacto_operaciones || empresa.contacto_nombre || '',
+    email: data.email || empresa.email_facturacion || empresa.email || '',
+    telefono: data.telefono || empresa.telefono_operaciones || empresa.telefono || '',
+    rut: data.rut || empresa.rut_empresa || '',
+    servicio_id: data.servicio_id || null,
+    servicio_titulo: String(data.servicio_titulo || '').trim() || tipo.label,
+    guia_id: hasGuide ? guide.id : null,
+    guia_nombre_publico: hasGuide ? guide.nombre_publico || '' : '',
+    guia_codigo: hasGuide ? guide.codigo || '' : '',
+    nivel_guia: nivelFinal,
+    region: data.region || empresa.region || 'Metropolitana',
+    fechas,
+    hora_citacion: data.hora_citacion || '08:30',
+    punto_encuentro: String(data.punto_encuentro || '').trim() || 'Por coordinar con operaciones',
+    pax: Number(data.pax || 1),
+    idioma: data.idioma || 'Español',
+    briefing: String(data.briefing || '').trim(),
+    precio,
+    politicas_aceptadas_at: nowISO(),
+    sla_expira_at: new Date(Date.now() + slaHoras * 3600 * 1000).toISOString(),
+    estado: 'solicitada',
+    pago: { estado: 'pendiente', metodo: null, auth: null, pagado_at: null },
+    timeline: [],
+  };
+
+  pushTimeline(
+    sol,
+    'solicitada',
+    actor,
+    `Solicitud creada manualmente desde Administración para ${sol.empresa_nombre} (${fechas.length} ${
+      fechas.length === 1 ? 'día' : 'días'
+    } · cobro semanal).`
+  );
+
+  if (hasGuide && modoAsignacion === 'manual_confirmada') {
+    pushTimeline(
+      sol,
+      'aceptada',
+      actor,
+      `Administración asignó manualmente a ${sol.guia_nombre_publico} (${sol.guia_codigo}).`
+    );
+    await confirmSolicitud(
+      sol,
+      actor,
+      'Servicio confirmado y agendado directamente desde Administración.'
+    );
+  } else if (hasGuide && modoAsignacion === 'solicitar_guia') {
+    sol.estado = 'solicitada';
+    pushTimeline(
+      sol,
+      'solicitada',
+      actor,
+      `Enviada al guía ${sol.guia_nombre_publico} (${sol.guia_codigo}) para su confirmación.`
+    );
+  } else {
+    sol.estado = 'escalada';
+    pushTimeline(
+      sol,
+      'escalada',
+      actor,
+      tipo.urgente
+        ? 'Solicitud SOS creada desde Administración y publicada en Bolsa de Turnos.'
+        : 'Solicitud creada sin guía asignado; pendiente de asignación manual en Administración.'
+    );
+    if (tipo.urgente) {
+      try {
+        await createOpenShift({
+          empresa_id: sol.empresa_id,
+          empresa_nombre: sol.empresa_nombre,
+          titulo_servicio: `[SOS] ${sol.servicio_titulo}`,
+          fecha_servicio: fechas[0],
+          hora_citacion: sol.hora_citacion,
+          punto_encuentro: sol.punto_encuentro,
+          region: sol.region || 'Metropolitana',
+          idioma_requerido: sol.idioma,
+          nivel_requerido: sol.nivel_guia,
+          cantidad_pax: sol.pax,
+          tarifa_ofrecida: Math.round(precio.honorario_guia / Math.max(1, fechas.length)),
+          es_sos: true,
+          descripcion_operativa: `Solicitud ${sol.id}. ${sol.briefing}`.trim(),
+        });
+      } catch (e) {
+        console.warn('No se pudo publicar el turno SOS:', e);
+      }
+    }
+  }
+
+  persist(sol);
+  return sol;
+}
 
 export async function adminAssignGuide(id, guide, actor = 'Administración') {
   const sol = getSolicitudById(id);

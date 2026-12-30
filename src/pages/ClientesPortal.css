@@ -960,7 +960,7 @@
 
 .guides-grid-layout {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
   gap: 1.5rem;
 }
 
@@ -1295,7 +1295,9 @@
 
 /* TABLA */
 .booking-table-wrapper {
+  width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .portal-table {
@@ -1530,12 +1532,13 @@
 .portal-modal-box {
   background: white;
   border-radius: 16px;
-  width: 100%;
+  width: min(100%, 480px);
   max-width: 480px;
+  max-height: 90dvh;
+  overflow-y: auto;
   box-shadow:
     0 25px 60px rgba(0, 0, 0, 0.2),
     0 8px 24px rgba(14, 91, 76, 0.12);
-  overflow: hidden;
   animation: modalSlideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -1565,10 +1568,13 @@
   border: none;
   cursor: pointer;
   color: var(--portal-text-muted);
+  min-width: 40px;
+  min-height: 40px;
   padding: 4px;
   border-radius: 6px;
   display: flex;
   align-items: center;
+  justify-content: center;
   transition: all 0.15s;
 }
 
@@ -2283,6 +2289,51 @@
   .b2b-form-2col,
   .b2b-bank-details-list {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================================
+   UTILIDADES RESPONSIVAS COMPARTIDAS (PREFIJO cp-)
+   ============================================================================ */
+.cp-section-pad {
+  padding: 2rem;
+}
+
+.cp-container-pad {
+  padding: 2rem 1.75rem;
+}
+
+.cp-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 640px) {
+  .cp-section-pad {
+    padding: 1.15rem 1rem;
+  }
+
+  .cp-container-pad {
+    padding: 1rem 0.75rem;
+  }
+
+  .b2b-sos-form-card,
+  .b2b-sos-list-card {
+    padding: 1rem;
+  }
+
+  .b2b-applicant-row {
+    flex-wrap: wrap;
+  }
+
+  .portal-modal-overlay {
+    padding: 0.75rem;
+  }
+
+  .portal-modal-btn-cancel,
+  .portal-modal-btn-confirm {
+    min-height: 44px;
   }
 }
 

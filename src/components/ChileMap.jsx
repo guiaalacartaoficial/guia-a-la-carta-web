@@ -36,6 +36,9 @@ export const regionesChile = [
 const ChileMap = ({ onSelectRegion = null, selectedRegion = null }) => {
   const [regiones, setRegiones] = useState(regionesChile);
   const chileCenter = [-35.6751, -71.543]; // Center of Chile
+  const isTouchDevice =
+    typeof window !== 'undefined' &&
+    Boolean(L.Browser.mobile || window.matchMedia?.('(pointer: coarse)')?.matches);
 
   useEffect(() => {
     const fetchRealData = async () => {
@@ -77,8 +80,9 @@ const ChileMap = ({ onSelectRegion = null, selectedRegion = null }) => {
       center={chileCenter} 
       zoom={4} 
       scrollWheelZoom={false}
+      dragging={!isTouchDevice}
+      tap={false}
       className="leaflet-map-custom"
-      style={{ height: '100%', width: '100%' }}
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; Esri'
@@ -103,15 +107,14 @@ const ChileMap = ({ onSelectRegion = null, selectedRegion = null }) => {
           >
             <Popup>
               <div className="map-popup-content">
-                <h4 style={isSelected ? { color: '#0E5B4C', fontWeight: 800 } : {}}>{region.nombre}</h4>
+                <h4 className={isSelected ? 'is-selected' : undefined}>{region.nombre}</h4>
                 <p className="guide-count">
                   <strong>{region.guias}</strong> guías registrados
                 </p>
                 {onSelectRegion ? (
                   <button
                     type="button"
-                    className="popup-link"
-                    style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left', fontWeight: 700 }}
+                    className="popup-link popup-link-btn"
                     onClick={() => onSelectRegion(region.nombre)}
                   >
                     Filtrar guías de esta región →

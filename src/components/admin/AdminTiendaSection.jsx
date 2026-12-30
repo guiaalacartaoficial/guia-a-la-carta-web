@@ -314,7 +314,7 @@ const AdminTiendaSection = React.memo(function AdminTiendaSection(props) {
 
           <div className="form-group">
             <label>Nombre Público Autor / Código</label>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 120px', gap: '6px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(140px, 100%), 1fr))', gap: '6px' }}>
               <input
                 value={storeServiceDraft.autor_nombre_publico || ''}
                 onChange={(e) => setStoreServiceDraft((p) => ({ ...p, autor_nombre_publico: e.target.value }))}
@@ -1274,7 +1274,7 @@ const AdminTiendaSection = React.memo(function AdminTiendaSection(props) {
                                       </p>
                                     </div>
 
-                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '10px' }}>
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: '10px' }}>
                                       <div style={{ background: '#f0fdf4', padding: '10px 14px', borderRadius: '10px', border: '1px solid #bbf7d0' }}>
                                         <strong style={{ fontSize: '0.78rem', color: '#166534', display: 'block', marginBottom: '4px' }}>
                                           ✅ Qué Incluye:

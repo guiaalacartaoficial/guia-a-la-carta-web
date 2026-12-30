@@ -538,3 +538,23 @@
     align-items: stretch;
   }
 }
+
+@media (max-width: 640px) {
+  .tienda-hero {
+    padding: calc(var(--nav-height, 74px) + 2rem) 0 3rem;
+  }
+  .tienda-modal-card {
+    padding: 1.25rem;
+    border-radius: 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .tienda-card-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .tienda-card-cta-group {
+    justify-content: space-between;
+  }
+}

@@ -46,7 +46,7 @@ const EmpresaPagosSection = ({
     externalSetExpandedWeek || setInternalExpandedWeek;
 
   return (
-    <section className="portal-full-width-section" style={{ padding: '2rem' }}>
+    <section className="portal-full-width-section cp-section-pad">
       <div
         style={{
           display: 'flex',
@@ -262,7 +262,7 @@ const EmpresaPagosSection = ({
           )}
         </div>
       ) : pagosSubTab === 'facturacion' ? (
-        <div style={{ marginTop: '1.5rem', background: '#fff', padding: '2rem', borderRadius: '16px', border: '1px solid #e2e8f0' }}>
+        <div className="cp-section-pad" style={{ marginTop: '1.5rem', background: '#fff', borderRadius: '16px', border: '1px solid #e2e8f0' }}>
           <h4 style={{ margin: '0 0 0.5rem', color: '#0A3B31', fontSize: '1.2rem', fontWeight: 800 }}>
             🏢 Datos Tributarios de la Agencia (Facturación Electrónica SII)
           </h4>

@@ -2087,7 +2087,7 @@ const ClientesPortal = () => {
 
       {/* CONTENIDO PRINCIPAL */}
       {!activeOperator ? (
-        <div className="portal-container" style={{ padding: '2rem 1.75rem' }}>
+        <div className="portal-container cp-container-pad">
           <section
             className="portal-full-width-section"
             style={{
@@ -2705,7 +2705,7 @@ const ClientesPortal = () => {
                   </Link>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.2rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(320px, 100%), 1fr))', gap: '1.2rem' }}>
                   {solicitudesMarketplace.map((sol) => {
                     const estadoTexto =
                       typeof ESTADO_LABEL[sol.estado] === 'string'
@@ -3279,7 +3279,7 @@ const ClientesPortal = () => {
         >
           <div
             className="portal-modal-box"
-            style={{ maxWidth: '980px', maxHeight: '90vh', overflowY: 'auto' }}
+            style={{ maxWidth: '980px', maxHeight: '90dvh', overflowY: 'auto' }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="portal-modal-header">
@@ -3364,7 +3364,7 @@ const ClientesPortal = () => {
         >
           <div
             className="portal-modal-box"
-            style={{ maxWidth: '640px', maxHeight: '92vh', overflowY: 'auto' }}
+            style={{ maxWidth: '640px', maxHeight: '92dvh', overflowY: 'auto' }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="portal-modal-header">
@@ -3556,7 +3556,7 @@ const ClientesPortal = () => {
         >
           <div
             className="portal-modal-box"
-            style={{ maxWidth: '640px', maxHeight: '92vh', overflowY: 'auto' }}
+            style={{ maxWidth: '640px', maxHeight: '92dvh', overflowY: 'auto' }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="portal-modal-header">
@@ -3875,7 +3875,7 @@ const ClientesPortal = () => {
         >
           <div
             className="portal-modal-box"
-            style={{ maxWidth: '640px', maxHeight: '90vh', overflowY: 'auto' }}
+            style={{ maxWidth: '640px', maxHeight: '90dvh', overflowY: 'auto' }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="portal-modal-header">
@@ -4011,7 +4011,7 @@ const ClientesPortal = () => {
         >
           <div
             className="portal-modal-box"
-            style={{ maxWidth: '580px', maxHeight: '90vh', overflowY: 'auto' }}
+            style={{ maxWidth: '580px', maxHeight: '90dvh', overflowY: 'auto' }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="portal-modal-header" style={{ padding: '1.25rem 1.5rem' }}>

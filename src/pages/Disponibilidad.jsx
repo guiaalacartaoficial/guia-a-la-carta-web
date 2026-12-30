@@ -1814,9 +1814,9 @@ const Disponibilidad = () => {
                     <>
                       <button
                         type="submit"
-                        className="btn btn-primary"
+                        className="btn btn-primary disp-login-submit"
                         disabled={loading}
-                        style={{ width: '280px', padding: '0.8rem 1rem' }}
+                        style={{ width: 'min(100%, 280px)', padding: '0.8rem 1rem', minHeight: '44px' }}
                       >
                         {loading ? 'Ingresando...' : 'Entrar a Mi Panel'}
                       </button>
@@ -2583,10 +2583,8 @@ const Disponibilidad = () => {
 
                       {/* EJEMPLOS DE AUDIO Y VIDEO DE REFERENCIA */}
                       <div
+                        className="disp-auto-grid-290"
                         style={{
-                          display: 'grid',
-                          gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
-                          gap: '14px',
                           marginBottom: '16px',
                           padding: '14px 16px',
                           borderRadius: '12px',
@@ -2727,9 +2725,6 @@ const Disponibilidad = () => {
                             <div
                               className="social-idioma-row"
                               style={{
-                                display: 'grid',
-                                gridTemplateColumns: '1.35fr 1fr auto',
-                                gap: '10px',
                                 alignItems: 'center',
                                 marginBottom: '10px',
                               }}

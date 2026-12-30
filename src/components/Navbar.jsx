@@ -48,6 +48,23 @@ const Navbar = () => {
     setSociosOpen(false);
   };
 
+  // Bloquear scroll del body cuando el drawer móvil está abierto y cerrar con Escape
+  useEffect(() => {
+    document.body.classList.toggle('no-scroll', isOpen);
+    if (!isOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') closeMenu();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    return () => document.body.classList.remove('no-scroll');
+  }, []);
+
   const handleLogout = async () => {
     await clearUnifiedSession();
     setActiveSession(null);
@@ -71,9 +88,16 @@ const Navbar = () => {
           <span>Guía a la Carta</span>
         </Link>
 
-        <button className="mobile-toggle" onClick={() => setIsOpen(!isOpen)} aria-label="Menú">
+        <button
+          className="mobile-toggle"
+          onClick={() => setIsOpen(!isOpen)}
+          aria-label={isOpen ? 'Cerrar menú' : 'Abrir menú'}
+          aria-expanded={isOpen}
+        >
           {isOpen ? <X size={28} /> : <Menu size={28} />}
         </button>
+
+        {isOpen && <div className="navbar-backdrop" onClick={closeMenu} aria-hidden="true" />}
 
         <nav className={`navbar-nav ${isOpen ? 'active' : ''}`}>
           <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onClick={closeMenu}>Inicio</NavLink>

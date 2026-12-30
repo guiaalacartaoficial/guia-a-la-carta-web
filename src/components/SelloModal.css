@@ -229,3 +229,9 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+@media (max-width: 480px) {
+  .sello-modal-header { padding: 2rem 1.25rem 1.5rem; }
+  .sello-modal-body { padding: 1.25rem; }
+  .sello-modal-close { top: 12px; right: 12px; }
+}

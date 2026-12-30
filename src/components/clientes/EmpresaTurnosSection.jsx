@@ -36,7 +36,7 @@ const EmpresaTurnosSection = ({
   const filteredShifts = openShifts.filter((s) => (isSosTab ? Boolean(s.es_sos) : !s.es_sos));
 
   return (
-    <section className="portal-full-width-section" style={{ padding: '2rem' }}>
+    <section className="portal-full-width-section cp-section-pad">
       <div className="b2b-sos-layout">
         <div className="b2b-sos-form-card">
           <span

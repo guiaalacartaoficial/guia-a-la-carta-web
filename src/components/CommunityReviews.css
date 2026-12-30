@@ -169,8 +169,36 @@
 /* REVIEWS GRID & CARDS */
 .cr-reviews-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: 1.5rem;
+}
+
+.feedback-page {
+  background: #f8fafc;
+  min-height: 85vh;
+  padding: calc(var(--nav-height, 74px) + 2rem) var(--container-px) 4rem;
+}
+.feedback-card {
+  background: #fff;
+  border-radius: 20px;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+  border: 1px solid #e2e8f0;
+}
+@media (max-width: 640px) {
+  .cr-kpi-bar {
+    padding: 1.25rem;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .cr-kpi-action {
+    align-items: flex-start;
+    width: 100%;
+  }
+  .cr-btn-cta-review {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 .cr-card {

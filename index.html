@@ -11,7 +11,7 @@
   </script>
   <meta charset="UTF-8" />
   <link rel="icon" type="image/webp" href="/logo.webp" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0E5B4C" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/logo.webp" />
@@ -67,7 +67,7 @@
     .container {
       max-width: 1200px;
       margin: 0 auto;
-      padding: 0 1.5rem;
+      padding: 0 clamp(1rem, 4vw, 1.5rem);
     }
     .navbar-header {
       position: fixed;
@@ -99,8 +99,9 @@
     .navbar-logo span {
       font-family: var(--font-heading);
       font-weight: 800;
-      font-size: 1.4rem;
+      font-size: 1.25rem;
       letter-spacing: -0.02em;
+      white-space: nowrap;
     }
   </style>
 

@@ -533,27 +533,12 @@ const GuiaOperacionesSection = ({
       {/* MODAL DE CONTRAOFERTA MARKETPLACE */}
       {counterOfferModal && (
         <div
-          className="portal-modal-overlay"
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(0,0,0,0.55)',
-            zIndex: 9000,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '1rem',
-          }}
+          className="portal-modal-overlay disp-modal-overlay"
           onClick={() => !m6ActionLoading && setCounterOfferModal(null)}
         >
           <div
-            style={{
-              background: 'white',
-              borderRadius: '16px',
-              maxWidth: '480px',
-              width: '100%',
-              padding: '1.5rem',
-            }}
+            className="disp-modal-card"
+            style={{ maxWidth: '480px' }}
             onClick={(e) => e.stopPropagation()}
           >
             <h3 style={{ marginTop: 0, color: '#0A3B31' }}>🔄 Proponer Fecha Alternativa</h3>
@@ -579,7 +564,7 @@ const GuiaOperacionesSection = ({
                 }
               />
             </div>
-            <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+            <div className="disp-modal-actions">
               <button
                 type="button"
                 className="btn btn-outline"
@@ -609,29 +594,12 @@ const GuiaOperacionesSection = ({
       {/* MODAL DE CIERRE OPERATIVO, BOLETA DE HONORARIOS SII Y EVALUACIÓN PRIVADA A EMPRESA */}
       {closureModal && (
         <div
-          className="portal-modal-overlay"
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(0,0,0,0.55)',
-            zIndex: 9000,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '1rem',
-          }}
+          className="portal-modal-overlay disp-modal-overlay"
           onClick={() => !submittingClosure && setClosureModal(null)}
         >
           <div
-            style={{
-              background: 'white',
-              borderRadius: '16px',
-              maxWidth: '580px',
-              width: '100%',
-              padding: '1.5rem',
-              maxHeight: '90vh',
-              overflowY: 'auto',
-            }}
+            className="disp-modal-card"
+            style={{ maxWidth: '580px' }}
             onClick={(e) => e.stopPropagation()}
           >
             <h3 style={{ marginTop: 0, color: '#0A3B31' }}>
@@ -767,7 +735,7 @@ const GuiaOperacionesSection = ({
                 />
               </div>
 
-              <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+              <div className="disp-modal-actions">
                 <button
                   type="button"
                   className="btn btn-outline"

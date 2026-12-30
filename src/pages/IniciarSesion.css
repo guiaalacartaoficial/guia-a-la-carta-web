@@ -460,3 +460,13 @@
     padding: 1.85rem;
   }
 }
+
+@media (max-width: 480px) {
+  .auth-form-card,
+  .auth-brand-panel {
+    padding: 1.25rem;
+  }
+  .auth-register-card {
+    padding: 0.85rem;
+  }
+}

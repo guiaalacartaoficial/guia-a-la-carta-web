@@ -213,7 +213,7 @@ const GuiaMensajesSection = ({
 
   return (
     <div className="social-tab-pane">
-      <div className="social-form-section" style={{ padding: '1.5rem' }}>
+      <div className="social-form-section disp-card-pad">
         <div style={{ marginBottom: '1rem' }}>
           <h3 style={{ margin: 0, color: '#0A3B31', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <MessageCircle size={20} color="#0E5B4C" />

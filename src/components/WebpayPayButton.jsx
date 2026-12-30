@@ -195,7 +195,7 @@ const WebpayPayButton = ({
                       value={authCodeInput}
                       onChange={(e) => setAuthCodeInput(e.target.value)}
                       placeholder="Ej: 482910 (opcional para generar comprobante)"
-                      style={{ width: '100%', padding: '9px 11px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.86rem' }}
+                      style={{ width: '100%', padding: '9px 11px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '16px', boxSizing: 'border-box' }}
                     />
                   </div>
 

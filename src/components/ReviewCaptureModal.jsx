@@ -102,8 +102,51 @@ const ReviewCaptureModal = ({
   };
 
   return (
-    <div className="cr-modal-overlay" onClick={handleClose}>
-      <div className="cr-modal-card" onClick={(e) => e.stopPropagation()}>
+    <div className="cr-modal-overlay rcm-overlay" onClick={handleClose}>
+      <style>{`
+        .cr-modal-card.rcm-card {
+          width: min(100%, 620px);
+          max-height: 90dvh;
+          overflow-y: auto;
+          box-sizing: border-box;
+        }
+        .rcm-card .cr-modal-close {
+          min-width: 40px;
+          min-height: 40px;
+        }
+        .rcm-card .cr-modal-footer {
+          position: sticky;
+          bottom: 0;
+          background: #fff;
+          padding: 0.9rem 0 0.25rem;
+          flex-wrap: wrap;
+          z-index: 4;
+        }
+        .rcm-card .cr-modal-footer .btn {
+          min-height: 44px;
+        }
+        @media (max-width: 600px) {
+          .cr-modal-overlay.rcm-overlay {
+            padding: 0.75rem;
+          }
+          .cr-modal-card.rcm-card {
+            padding: 1.25rem 1rem 1rem;
+            border-radius: 16px;
+          }
+          .rcm-card .cr-input,
+          .rcm-card .cr-textarea {
+            font-size: 16px;
+          }
+          .rcm-card .cr-modal-footer {
+            flex-direction: column-reverse;
+          }
+          .rcm-card .cr-modal-footer .btn {
+            width: 100%;
+            justify-content: center;
+          }
+        }
+      `}</style>
+      <div className="cr-modal-card rcm-card" onClick={(e) => e.stopPropagation()}>
         <button
           type="button"
           className="cr-modal-close"

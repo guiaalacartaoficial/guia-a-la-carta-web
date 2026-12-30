@@ -210,7 +210,7 @@ const GuideCredential = ({ guia, onClose, isExample = false }) => {
             <div className="v2-status-bar">
               <div className="v2-pill-code">{guia.codigo}</div>
               <div className="v2-pill-level">
-                {levelInfo.icon} <span style={{marginLeft: '5px'}}>{levelInfo.label}</span>
+                {levelInfo.icon} <span className="v2-pill-level-label">{levelInfo.label}</span>
               </div>
               <div className="v2-pill-available">
                 <div className="v2-check-circle"><Check size={14} strokeWidth={4} /></div>
@@ -368,14 +368,10 @@ const GuideCredential = ({ guia, onClose, isExample = false }) => {
           
           {/* Pantalla de carga superpuesta mientras se descargan recursos en segundo plano */}
           {exportData === null && isGenerating && (
-            <div style={{
-              position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
-              backgroundColor: 'rgba(28, 76, 68, 0.95)', zIndex: 99999, display: 'flex', 
-              flexDirection: 'column', justifyContent: 'center', alignItems: 'center', color: '#fff'
-            }}>
+            <div className="credential-generating-overlay">
               <Loader2 className="animate-spin" size={60} color="#9FC05A" />
-              <h2 style={{marginTop: '25px', fontFamily: 'var(--font-heading)', color: '#9FC05A'}}>Generando Credencial...</h2>
-              <p style={{marginTop: '10px', fontSize: '1.1rem', opacity: 0.8}}>Procesando diseño gráfico nativo</p>
+              <h2 className="credential-generating-title">Generando Credencial...</h2>
+              <p className="credential-generating-desc">Procesando diseño gráfico nativo</p>
             </div>
           )}
 
@@ -385,7 +381,7 @@ const GuideCredential = ({ guia, onClose, isExample = false }) => {
 
       {/* COMPONENTE MAESTRO DE IMPRESIÓN (Oculto en flujo absoluto) */}
       {exportData && (
-        <div style={{ position: 'absolute', top: '-15000px', left: '-15000px' }}>
+        <div className="credential-print-offscreen">
           <div id="credential-print-node">
             <GuideCredentialPrint guia={normalizedGuia} images={exportData} levelInfo={levelInfo} />
           </div>

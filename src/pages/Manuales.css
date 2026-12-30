@@ -105,7 +105,7 @@
 
 .manuals-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 2rem;
 }
 
@@ -234,9 +234,21 @@
 /* RESPONSIVE */
 @media (max-width: 768px) {
   .manuales-hero {
-    padding: 3rem 0;
+    padding: calc(var(--nav-height, 74px) + 2rem) 0 3rem;
   }
   .manuals-grid {
+    grid-template-columns: 1fr;
+  }
+  .search-wrapper {
+    padding: 0.45rem 1rem;
+    margin-top: 2rem;
+  }
+  .manual-card {
+    padding: 1.5rem;
+  }
+}
+@media (max-width: 380px) {
+  .manual-card-footer {
     grid-template-columns: 1fr;
   }
 }
