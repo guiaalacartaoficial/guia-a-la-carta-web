@@ -96,7 +96,7 @@ export default defineConfig(({ mode }) => ({
       }
     },
     sourcemap: false,
-    cssCodeSplit: true,
+    cssCodeSplit: false,
   }
 }))
 

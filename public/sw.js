@@ -1,4 +1,4 @@
-const CACHE_NAME = 'guia-a-la-carta-v5';
+const CACHE_NAME = 'guia-a-la-carta-v6';
 const CORE_ASSETS = ['/manifest.webmanifest', '/logo.webp'];
 
 self.addEventListener('install', (event) => {
@@ -14,7 +14,6 @@ self.addEventListener('activate', (event) => {
       Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
     )
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
