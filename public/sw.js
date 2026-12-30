@@ -20,14 +20,13 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
-  // En desarrollo local, assets con hash de Vite o llamadas a APIs externas, ir directo a la red
+  // Solo manejar peticiones del mismo origen (nunca fuentes de Google, APIs externas ni assets con hash de Vite)
   if (
+    url.origin !== self.location.origin ||
     url.hostname === 'localhost' ||
     url.hostname === '127.0.0.1' ||
     url.pathname.startsWith('/api') ||
-    url.pathname.startsWith('/assets/') ||
-    url.hostname.includes('supabase.co') ||
-    url.hostname.includes('emailjs')
+    url.pathname.startsWith('/assets/')
   ) {
     return;
   }
@@ -42,6 +41,6 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() => caches.match(event.request).then((cached) => cached || Response.error()))
   );
 });
